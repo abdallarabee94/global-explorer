@@ -37,5 +37,5 @@ export function NewsHere({ f, r, title, limit = 4 }: { f: NewsFilter; r?: Refs; 
 }
 export function HomeNews({ r }: { r?: Refs }) {
   const { api, t } = useApp(), run = useNewsRun(), d = useQuery(async () => { const s = await api.newsStats(); return { s, l: s.total ? (await api.news({ kind: 'growth', limit: 3 })).rows : [] }; }, [run.ver]).data; if (!d) return null;
-  return <Sec title={t('growthT')} extra={<a href="#/news">{t('newsT')}</a>}>{!d.s.total ? <div className="card"><p>{t('newsNone')}</p><RunNews run={run} main /></div> : <div className="rows">{d.l.map((x) => <NewsLine key={x.id} x={x} r={r} />)}</div>}</Sec>;
+  return <Sec title={t('growthT')} extra={<a href="#/news">{t('newsT')}</a>}>{!d.s.total ? <div className="card">{updates.can && <p>{t('newsNone')}</p>}<RunNews run={run} main /></div> : <div className="rows">{d.l.map((x) => <NewsLine key={x.id} x={x} r={r} />)}</div>}</Sec>;
 }
