@@ -1,0 +1,17 @@
+/** Starts the exact files packed in the APK (built bundle, not the source) and opens a few pages. Usage: node tests/apk.ts <unpacked assets/web> */
+import { JSDOM } from 'jsdom'; import { readFileSync, existsSync, readdirSync } from 'node:fs'; import { pathToFileURL } from 'node:url'; import 'fake-indexeddb/auto';
+const dir = process.argv[2]!.replace(/\/?$/, '/'), g = globalThis as any, errs: string[] = []; console.error = (...a) => errs.push(a.map((x) => x?.stack ?? x).join(' '));
+const w = new JSDOM(readFileSync(dir + 'index.html', 'utf8').replace(/<script.*?<\/script>/g, '').replace(/<link rel="stylesheet".*?>/g, ''), { url: 'https://appassets.androidplatform.net/index.html', pretendToBeVisual: true }).window as any;
+w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} }); w.scrollTo = () => {}; w.SVGSVGElement.prototype.createSVGRect = () => ({}); w.GEAndroid = { setBars() {}, saveFile: () => true, shareText() {} };
+for (const k of ['window', 'document', 'location', 'history', 'HTMLElement', 'Element', 'Node', 'SVGElement', 'HashChangeEvent', 'Event', 'getComputedStyle', 'requestAnimationFrame', 'cancelAnimationFrame', 'matchMedia', 'HTMLIFrameElement', 'MutationObserver', 'DOMParser']) Object.defineProperty(g, k, { value: k === 'window' ? w : typeof w[k] === 'function' && !/^[A-Z]/.test(k) ? w[k].bind(w) : w[k], configurable: true, writable: true });
+Object.defineProperty(g, 'navigator', { value: w.navigator, configurable: true }); Object.defineProperty(g, 'L', { get: () => w.L, configurable: true });
+const asked: string[] = []; g.fetch = async (u: any) => { let p = decodeURIComponent(String(u).replace(pathToFileURL(dir).href, '').replace(/^\.\//, '').split('?')[0]!); asked.push(p); return existsSync(dir + p) ? new Response(readFileSync(dir + p), { headers: { 'content-type': p.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream' } }) : new Response('', { status: 404 }); };
+(process as any).type = 'renderer';
+await import(pathToFileURL(dir + 'assets/' + readdirSync(dir + 'assets').find((f) => /^index-.*\.js$/.test(f))).href);
+const until = async (n: string, f: () => boolean) => { const t = Date.now(); while (!f()) { if (Date.now() - t > 30000) { console.log('FAIL', n, w.document.body.textContent.slice(0, 300), errs, asked); process.exit(1); } await new Promise((r) => setTimeout(r, 20)); } console.log('ok', n); };
+await until('home', () => w.document.body.textContent.includes('235,881'));
+w.location.hash = '#/region/EG.18'; await until('Beni Suef', () => w.document.querySelector('h1')?.textContent === 'محافظة بني سويف' && w.document.querySelectorAll('path.leaflet-interactive').length >= 26);
+w.location.hash = '#/search?q=egipt'; await until('search', () => w.document.querySelector('.rows .row')?.textContent.includes('مصر'));
+w.location.hash = '#/search?q=' + encodeURIComponent('شركات الأدوية في مصر'); await until('company search', () => !!w.document.querySelector('.listhint')); w.location.hash = w.document.querySelector('.listhint').getAttribute('href'); await until('directory', () => w.document.querySelectorAll('.rows .row').length > 5);
+w.location.hash = w.document.querySelector('.rows .row a').getAttribute('href'); await until('company page', () => w.document.querySelectorAll('.facts').length === 4 && asked.some((p) => p.startsWith('data/about/')));
+console.log('errors:', errs.length, 'files missing:', asked.filter((p) => !existsSync(dir + p)).join() || 'none'); process.exit(errs.length ? 1 : 0);

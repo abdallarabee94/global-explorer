@@ -1,0 +1,192 @@
+# tech|التكنولوجيا والاتصالات|Technology & telecom
+software|شركات البرمجيات|Software
+ai|شركات الذكاء الاصطناعي|Artificial intelligence
+telecom|شركات الاتصالات|Telecom operators
+it|شركات تكنولوجيا المعلومات|Information technology
+cloud|شركات Cloud Computing|Cloud computing
+datacenters|شركات مراكز البيانات|Data centres
+electronics|شركات الإلكترونيات والمكونات|Electronics & components
+semiconductors|شركات أشباه الموصلات|Semiconductors
+computers|شركات أجهزة الكمبيوتر|Computers & hardware
+networking|شركات أجهزة الشبكات|Networking equipment
+apps|شركات تطوير التطبيقات|App development
+web|شركات تطوير المواقع|Web development
+internet|خدمات الإنترنت|Internet services
+ecommerce|شركات التجارة الإلكترونية|E-commerce
+saas|شركات SaaS|SaaS
+devops|شركات DevOps|DevOps
+it-outsourcing|شركات IT Outsourcing|IT outsourcing
+it-services|شركات خدمات تكنولوجيا المعلومات|IT services
+tech-support|شركات الدعم الفني|Technical support
+# construction|المقاولات والعقارات|Construction & real estate
+contracting|شركات المقاولات العامة والبناء|General contracting & construction
+real-estate|شركات التطوير العقاري|Real-estate development
+infrastructure|شركات البنية التحتية|Infrastructure
+engineering|شركات الهندسة والاستشارات|Engineering & consulting
+roads|شركات الطرق والكباري|Roads & bridges
+building-materials|شركات مواد البناء|Building materials
+cement|شركات الأسمنت|Cement
+steel|شركات الحديد والصلب|Iron & steel
+facilities|شركات إدارة المرافق|Facility management
+architecture|شركات التصميم المعماري|Architecture
+electrical-works|شركات الأعمال الكهربائية|Electrical works
+finishing|شركات التشطيبات|Finishing
+reit|شركات وصناديق الاستثمار العقاري|Real-estate investment (REIT)
+estate-agents|شركات الوساطة العقارية|Estate agents
+# health|القطاع الطبي والصحي|Health care
+pharma|شركات الأدوية|Pharmaceuticals
+pharma-factories|مصانع الأدوية|Drug factories
+biotech|شركات التكنولوجيا الحيوية|Biotechnology
+medical-supplies|شركات المستلزمات والأجهزة الطبية|Medical devices & supplies
+hospitals|المستشفيات|Hospitals
+medical-groups|المجموعات ومقدمو الرعاية الطبية|Medical groups & care providers
+labs|معامل التحاليل|Laboratories
+health-insurance|شركات التأمين الطبي|Health insurance
+healthtech|شركات التكنولوجيا الصحية|Health technology
+pharma-distribution|شركات توزيع الأدوية|Drug distribution
+pharmacies|الصيدليات|Pharmacies
+radiology|مراكز الأشعة|Radiology
+clinics|العيادات والمراكز الطبية|Clinics
+supplements|شركات المكملات الغذائية|Food supplements
+medical-research|شركات الأبحاث الطبية وعلوم الحياة|Medical research & life science
+home-care|شركات الرعاية المنزلية|Home care
+opticians|شركات النظارات والبصريات|Opticians
+# finance|البنوك والخدمات المالية|Banks & financial services
+banks|البنوك|Banks
+financing|شركات التمويل|Financing
+insurance|شركات التأمين|Insurance
+investment|شركات الاستثمار وأسواق المال|Investment & capital markets
+fintech|شركات FinTech|FinTech
+payments|شركات المدفوعات الإلكترونية|Payments
+brokerage|شركات الوساطة المالية|Brokerage
+accounting|شركات المحاسبة والاستشارات المالية|Accounting & financial advice
+exchange|شركات الصرافة|Currency exchange
+asset-management|شركات إدارة الأصول|Asset management
+forex|شركات الفوركس وتداول العملات|Forex & currency trading
+crypto|منصات العملات الرقمية|Crypto
+mortgage|شركات التمويل العقاري|Mortgage finance
+consumer-finance|شركات التمويل الاستهلاكي|Consumer finance
+financial-services|شركات الخدمات المالية|Other financial services
+# industry|الصناعة|Manufacturing
+food|شركات الصناعات الغذائية|Food products
+dairy|شركات الألبان|Dairy
+beverages|شركات المشروبات|Beverages
+oils|شركات الزيوت|Edible oils
+poultry|شركات الدواجن|Poultry
+textiles|شركات الملابس والمنسوجات|Clothing & textiles
+plastics|شركات البلاستيك|Plastics
+chemicals|شركات الكيماويات|Chemicals
+fertilizers|شركات الأسمدة|Fertilisers
+automotive|شركات السيارات|Vehicles
+auto-parts|شركات قطع غيار السيارات|Vehicle parts
+machinery|شركات الآلات والصناعات الهندسية|Machinery & engineering industries
+electrical-equipment|شركات المعدات الكهربائية|Electrical equipment
+packaging|شركات التعبئة والتغليف|Packaging
+agro|شركات الصناعات الزراعية|Agro-industry
+appliances|شركات الأجهزة والسلع المنزلية|Home appliances & durables
+furniture-making|شركات تصنيع الأثاث|Furniture making
+paper|شركات الورق والأخشاب|Paper & wood
+detergents|شركات المنظفات والمنتجات المنزلية|Detergents & household products
+cosmetics|شركات مستحضرات التجميل والعناية|Cosmetics & personal care
+heavy|شركات الصناعات الثقيلة والتكتلات الصناعية|Heavy industry & conglomerates
+aerospace|شركات الطيران والدفاع (تصنيع)|Aerospace & defence
+tobacco|شركات التبغ|Tobacco
+leisure-products|شركات منتجات الرياضة والترفيه|Leisure products
+# energy|الطاقة والبترول|Energy & mining
+oil-gas|شركات البترول والغاز|Oil & gas
+gas|شركات توزيع الغاز الطبيعي|Gas utilities
+electricity|شركات الكهرباء|Electric utilities
+solar|شركات الطاقة الشمسية|Solar power
+wind|شركات طاقة الرياح|Wind power
+renewables|شركات إنتاج الطاقة والطاقة المتجددة|Power producers & renewables
+mining|شركات التعدين والمعادن|Mining & metals
+nuclear|شركات الطاقة النووية|Nuclear power
+oilfield|شركات خدمات حقول البترول|Oilfield services
+refining|شركات تكرير البترول|Oil refining
+fuel-stations|محطات الوقود|Fuel stations
+ev-charging|شركات شحن السيارات الكهربائية|EV charging
+utilities|شركات المرافق المتعددة|Multi-utilities
+water|شركات المياه|Water utilities
+# transport|النقل والخدمات اللوجستية|Transport & logistics
+freight|شركات الشحن والخدمات اللوجستية|Freight & logistics
+airlines|شركات الطيران|Airlines
+land-transport|شركات النقل البري والسكك الحديدية|Road & rail transport
+shipping|شركات النقل البحري|Shipping
+fleet|شركات إدارة الأساطيل|Fleet management
+storage|شركات التخزين والمستودعات|Storage & warehousing
+import-export|شركات الاستيراد والتصدير|Import & export
+delivery|شركات التوصيل|Delivery
+supply-chain|شركات إدارة سلاسل الإمداد|Supply chain
+post|شركات البريد|Postal services
+transport-infra|شركات المواني والمطارات والطرق|Ports, airports & toll roads
+car-rental|شركات تأجير السيارات|Car rental
+tourist-transport|شركات النقل السياحي|Tourist transport
+# retail|التجارة والتجزئة|Trade & retail
+supermarkets|السوبر ماركت والهايبر ماركت|Supermarkets & hypermarkets
+convenience|متاجر البقالة الصغيرة|Convenience stores
+wholesale|شركات تجارة الجملة والتوزيع|Wholesale & distribution
+industrial-trade|شركات توزيع وتأجير المعدات|Equipment distribution & rental
+retail|شركات تجارة التجزئة|General & online retail
+specialty-retail|المتاجر المتخصصة|Specialty retail
+department|المتاجر الكبرى|Department & variety stores
+fashion|متاجر الملابس والأحذية|Clothing & shoe shops
+electronics-retail|متاجر الأجهزة الإلكترونية والموبايل|Electronics & phone shops
+furniture-retail|متاجر الأثاث المنزلي|Furniture & home shops
+diy|متاجر مواد البناء والعدد|DIY & hardware shops
+car-dealers|معارض وصيانة السيارات|Car dealers & service
+books|المكتبات والقرطاسية|Books & stationery
+jewellery|المجوهرات والساعات|Jewellery & watches
+beauty-retail|متاجر العطور والتجميل|Beauty shops
+# education|التعليم|Education
+universities|الجامعات والكليات|Universities & colleges
+schools|المدارس|Schools
+institutes|المعاهد|Institutes
+training|مراكز التدريب والدورات|Training centres
+elearning|شركات التعليم الإلكتروني|E-learning
+edtech|شركات التكنولوجيا التعليمية|EdTech
+academies|الأكاديميات المهنية|Professional academies
+languages|مراكز اللغات|Language centres
+edu-consulting|شركات الاستشارات التعليمية|Education consulting
+childcare|الحضانات|Nurseries & childcare
+# tourism|السياحة والفنادق|Tourism & hospitality
+hotels|الفنادق والمنتجعات|Hotels & resorts
+hospitality|شركات الضيافة والترفيه|Hospitality & leisure groups
+travel|شركات السياحة والسفر|Travel agencies
+tours|شركات تنظيم الرحلات|Tour operators
+restaurants|المطاعم|Restaurants
+fast-food|مطاعم الوجبات السريعة|Fast food
+cafes|الكافيهات|Cafés
+bakeries|المخابز والحلويات|Bakeries & sweets
+cinemas|السينمات|Cinemas
+# media|الإعلام والتسويق|Media & marketing
+media|شركات الإعلام|Media
+production|شركات الإنتاج الفني والترفيهي|Entertainment & production
+digital-marketing|شركات التسويق الرقمي|Digital marketing
+advertising|شركات الإعلان|Advertising
+pr|شركات العلاقات العامة|Public relations
+tv|القنوات التلفزيونية|TV channels
+press|الصحف والمجلات|Newspapers & magazines
+content|شركات صناعة المحتوى|Content creation
+# hr|الموارد البشرية والتوظيف|HR & recruitment
+recruitment|شركات التوظيف|Recruitment
+hr|شركات الموارد البشرية|HR services
+outsourcing|شركات Outsourcing وBPO|Outsourcing & BPO
+customer-service|شركات خدمة العملاء والـ Call Center|Customer service & call centres
+intl-recruitment|شركات التوظيف الدولي|International recruitment
+remote-work|شركات بتوظّف عن بعد|Companies that hire remotely
+# other|قطاعات أخرى|Other sectors
+agriculture|الزراعة|Agriculture
+consulting|الخدمات الاستشارية والمهنية|Consulting & professional services
+legal|الخدمات القانونية|Legal services
+intl-orgs|المنظمات الدولية|International organisations
+ngo|المنظمات غير الحكومية|NGOs & charities
+startups|الشركات الناشئة|Start-ups
+government|المؤسسات الحكومية|Government bodies
+security|شركات الأمن والحراسة|Security
+cleaning|شركات النظافة والمغاسل|Cleaning & laundry
+waste|شركات إدارة المخلفات وإعادة التدوير|Waste & recycling
+environment|شركات الخدمات البيئية|Environmental services
+commercial-services|خدمات الأعمال|Commercial services
+consumer-services|خدمات المستهلكين|Consumer services
+sports|شركات الرياضة واللياقة|Sports & fitness
+games|شركات الألعاب الإلكترونية|Video games

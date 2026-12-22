@@ -1,0 +1,5 @@
+/** The questions a screen may ask of the server, by name. Kept apart so a page on a server does not carry the code that answers them. */
+import type { Api } from './api.ts';
+export const API_METHODS = ['stats', 'continents', 'countries', 'country', 'regions', 'region', 'cities', 'city', 'nearby', 'hubs', 'sources', 'fieldSources', 'coverage', 'search', 'industries', 'companies', 'companiesFull', 'company', 'companyStats', 'companyCounts', 'rankingOptions', 'rankings', 'quality', 'coverageCompanies', 'duplicates', 'checksOf', 'jobs', 'job', 'jobMap', 'jobGroup', 'hiring', 'jobStats', 'jobFields', 'jobBoards', 'findBoards', 'watched', 'news', 'newsStats', 'family', 'allSectors', 'placeEdits', 'compare', 'salaries', 'recruiters', 'branches', 'rates', 'history'] as const satisfies readonly (keyof Api)[];
+/** These take the person's job profile, so a server gets them in the body of a request and never in an address that could be logged. */
+export const MATCH_METHODS = ['matches', 'matchOne', 'matchCounts', 'matchCompanies', 'ask'] as const satisfies readonly (keyof Api)[];

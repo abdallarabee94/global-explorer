@@ -1,0 +1,354 @@
+{
+ "_about": "Documented manual corrections on top of the open datasets. Every entry gives its reason. Arabic names here are marked 'manual' in the database.",
+ "un_member_false": {
+  "VA": "world-countries marks the Holy See as a UN member; it is a UN observer state"
+ },
+ "country_note_ar": {
+  "PS": "وضع القدس محل نزاع دولي. العاصمة هنا كما وردت في GeoNames، ومقر الحكومة الإداري رام الله (بحسب مشروع world-countries).",
+  "IL": "وضع القدس محل نزاع دولي. العاصمة هنا كما وردت في المصدرين GeoNames وworld-countries."
+ },
+ "country_note_en": {
+  "PS": "The status of Jerusalem is internationally disputed. The capital is shown as GeoNames gives it; the administrative seat is Ramallah (world-countries).",
+  "IL": "The status of Jerusalem is internationally disputed. The capital is shown as both GeoNames and world-countries give it."
+ },
+ "capital_geoname": {
+  "PS": 7303419
+ },
+ "city_name": {
+  "360761": {
+   "en": "Mansoura",
+   "ar": "المنصورة",
+   "why": "GeoNames primary name was changed to 'sharkia'; its own alternate names and coordinates are Mansoura, Dakahlia"
+  },
+  "358600": {
+   "en": "Nasser (Bush)",
+   "ar": "ناصر (بوش)",
+   "why": "GeoNames Arabic name reads 'ناصر-بوش سابقا'"
+  }
+ },
+ "region_iso": {
+  "VN.79": "VN-SG",
+  "VN.92": "VN-CT",
+  "VN.48": "VN-DN",
+  "PH.14": "PH-14",
+  "VN.75": "VN-39",
+  "TM.S": "TM-S",
+  "NP.4": "NP-P4",
+  "KP.14": "KP-14",
+  "VN.66": "VN-33",
+  "KR.22": "KR-50",
+  "KP.19": "KP-15",
+  "ES.55": "ES-CL",
+  "VN.82": "VN-45",
+  "FR.75": "FR-NAQ",
+  "VN.68": "VN-35",
+  "NP.7": "NP-P7",
+  "FR.28": "FR-NOR",
+  "ES.54": "ES-CM",
+  "IT.10": "IT-57",
+  "MR.14": "MR-14",
+  "IT.02": "IT-77",
+  "DZ.EM": "DZ-58",
+  "SL.05": "SL-NW",
+  "KE.14": "KE-05",
+  "QA.14": "QA-SH",
+  "DZ.MG": "DZ-57",
+  "MK.43": "MK-307",
+  "KH.31": "KH-25",
+  "MH.190": "MH-MAJ",
+  "MH.150": "MH-KWA",
+  "MT.41": "MT-41",
+  "MT.16": "MT-11",
+  "GL.11839534": "GL-QT",
+  "MV.10346475": "MV-00",
+  "MH.040": "MH-ARN",
+  "SI.P1": "SI-201",
+  "CY.02": "CY-06"
+ },
+ "eg_city_ar": {
+  "Madīnat an Naşr": "مدينة نصر",
+  "Al Khuşūş": "الخصوص",
+  "6th of October City": "السادس من أكتوبر",
+  "Az-Zuhūr": "الزهور",
+  "Al Ḩawāmidīyah": "الحوامدية",
+  "Aḍ-Ḍawāḥy": "الضواحي",
+  "Sinnūris": "سنورس",
+  "Al Badrashayn": "البدرشين",
+  "Abū an Numrus": "أبو النمرس",
+  "Al-Khārijah": "الخارجة",
+  "Ḩawsh ‘Īsá": "حوش عيسى",
+  "Al Khānkah": "الخانكة",
+  "Būr Fu’ād": "بورفؤاد",
+  "Mashtūl as Sūq": "مشتول السوق",
+  "Basyūn": "بسيون",
+  "Ţāmiyah": "طامية",
+  "Madīnat as Sādāt": "مدينة السادات",
+  "Ihnāsyā al Madīnah": "إهناسيا المدينة",
+  "Abū al Maţāmīr": "أبو المطامير",
+  "Ihnāsīyah": "إهناسيا",
+  "Darāw": "دراو",
+  "Al Wāsiţah": "الواسطى",
+  "Zaafarana": "الزعفرانة",
+  "Al ‘Ayyāţ": "العياط",
+  "Al ‘Ayn as Sukhnah": "العين السخنة",
+  "Ras Gharib": "رأس غارب",
+  "Sumusţā as Sulţānī": "سمسطا السلطاني",
+  "Fāyīd": "فايد",
+  "Badr": "بدر",
+  "Abu Suweir-el-Mahatta": "أبو صوير المحطة",
+  "Banī Suwayf al Jadīdah": "بني سويف الجديدة",
+  "Ar-Rawḍah": "الروضة",
+  "Kafr Shukr": "كفر شكر",
+  "New Bani Sewif City": "مدينة بني سويف الجديدة",
+  "Hala'ib": "حلايب",
+  "Aţfīḩ": "أطفيح",
+  "Mūţ": "موط",
+  "Yūsuf aṣ-Ṣiddīq": "يوسف الصديق",
+  "An Nāşirīyah": "الناصرية",
+  "Tūnis": "تونس",
+  "Al-Minyā al-Jadīdah": "المنيا الجديدة",
+  "Râs el-Barr": "رأس البر",
+  "Saint Catherine": "سانت كاترين"
+ },
+ "country_alias": {
+  "GB": [
+   "بريطانيا",
+   "المملكة المتحدة",
+   "انجلترا",
+   "إنجلترا",
+   "UK",
+   "Britain",
+   "Great Britain",
+   "England"
+  ],
+  "US": [
+   "أمريكا",
+   "الولايات المتحدة",
+   "الولايات المتحدة الأمريكية",
+   "America",
+   "USA"
+  ],
+  "AE": [
+   "الإمارات",
+   "الإمارات العربية المتحدة",
+   "UAE"
+  ],
+  "CZ": [
+   "التشيك"
+  ],
+  "KR": [
+   "كوريا الجنوبية",
+   "كوريا"
+  ],
+  "KP": [
+   "كوريا الشمالية"
+  ],
+  "NL": [
+   "هولندا",
+   "Holland"
+  ],
+  "RU": [
+   "روسيا"
+  ],
+  "BA": [
+   "البوسنة"
+  ],
+  "SA": [
+   "السعودية",
+   "KSA"
+  ],
+  "CI": [
+   "ساحل العاج",
+   "كوت ديفوار"
+  ],
+  "CD": [
+   "الكونغو الديمقراطية"
+  ],
+  "MM": [
+   "بورما"
+  ],
+  "TR": [
+   "تركيا",
+   "Turkey"
+  ],
+  "CH": [
+   "سويسرا"
+  ],
+  "IE": [
+   "أيرلندا",
+   "إيرلندا"
+  ],
+  "CV": [
+   "الرأس الأخضر"
+  ],
+  "TL": [
+   "تيمور الشرقية"
+  ],
+  "SZ": [
+   "سوازيلاند",
+   "Swaziland"
+  ],
+  "MK": [
+   "مقدونيا",
+   "Macedonia"
+  ]
+ },
+ "eg_universities": {
+  "Arab Academy for Science & Technology": [
+   "EG.06",
+   "الأكاديمية العربية للعلوم والتكنولوجيا"
+  ],
+  "Akhbar El Yom Academy": [
+   "EG.08",
+   "أكاديمية أخبار اليوم"
+  ],
+  "Alexandria University": [
+   "EG.06",
+   "جامعة الإسكندرية"
+  ],
+  "American University in Cairo": [
+   "EG.11",
+   "الجامعة الأمريكية بالقاهرة"
+  ],
+  "Assiut University": [
+   "EG.17",
+   "جامعة أسيوط"
+  ],
+  "Al Azhar University": [
+   "EG.11",
+   "جامعة الأزهر"
+  ],
+  "Beni Suef University": [
+   "EG.18",
+   "جامعة بني سويف"
+  ],
+  "Benha University": [
+   "EG.12",
+   "جامعة بنها"
+  ],
+  "Cairo University": [
+   "EG.08",
+   "جامعة القاهرة"
+  ],
+  "Damanhour University": [
+   "EG.03",
+   "جامعة دمنهور"
+  ],
+  "Damietta University": [
+   "EG.20",
+   "جامعة دمياط"
+  ],
+  "El Shorouk Academy": [
+   "EG.11",
+   "أكاديمية الشروق"
+  ],
+  "Fayoum University": [
+   "EG.04",
+   "جامعة الفيوم"
+  ],
+  "Future University": [
+   "EG.11",
+   "جامعة المستقبل"
+  ],
+  "German University in Cairo": [
+   "EG.11",
+   "الجامعة الألمانية بالقاهرة"
+  ],
+  "Helwan University": [
+   "EG.11",
+   "جامعة حلوان"
+  ],
+  "Higher Technological Institute": [
+   "EG.14",
+   "المعهد التكنولوجي العالي"
+  ],
+  "Kafr El-Sheikh University": [
+   "EG.21",
+   "جامعة كفر الشيخ"
+  ],
+  "Mansoura University": [
+   "EG.01",
+   "جامعة المنصورة"
+  ],
+  "Menoufia University": [
+   "EG.09",
+   "جامعة المنوفية"
+  ],
+  "Minia University": [
+   "EG.10",
+   "جامعة المنيا"
+  ],
+  "Misr International University": [
+   "EG.11",
+   "جامعة مصر الدولية"
+  ],
+  "Military Technical College": [
+   "EG.11",
+   "الكلية الفنية العسكرية"
+  ],
+  "Modern Sciences & Arts University": [
+   "EG.08",
+   "جامعة أكتوبر للعلوم الحديثة والآداب"
+  ],
+  "Modern University For Technology and Information": [
+   "EG.11",
+   "الجامعة الحديثة للتكنولوجيا والمعلومات"
+  ],
+  "Misr University for Sience and Technology": [
+   "EG.08",
+   "جامعة مصر للعلوم والتكنولوجيا"
+  ],
+  "Nile University": [
+   "EG.08",
+   "جامعة النيل"
+  ],
+  "October 6 university": [
+   "EG.08",
+   "جامعة 6 أكتوبر"
+  ],
+  "Pharos International University": [
+   "EG.06",
+   "جامعة فاروس"
+  ],
+  "Ain Shams University": [
+   "EG.11",
+   "جامعة عين شمس"
+  ],
+  "Sohag University": [
+   "EG.24",
+   "جامعة سوهاج"
+  ],
+  "Sinai University": [
+   "EG.27",
+   "جامعة سيناء"
+  ],
+  "Suez Canal University": [
+   "EG.07",
+   "جامعة قناة السويس"
+  ],
+  "South Valley University": [
+   "EG.23",
+   "جامعة جنوب الوادي"
+  ],
+  "Tanta University": [
+   "EG.05",
+   "جامعة طنطا"
+  ],
+  "Université Senghor d'Alexandrie": [
+   "EG.06",
+   "جامعة سنجور"
+  ],
+  "Zagazig University": [
+   "EG.14",
+   "جامعة الزقازيق"
+  ],
+  "Badr University in Cairo": [
+   "EG.11",
+   "جامعة بدر بالقاهرة"
+  ],
+  "Deraya University": [
+   "EG.10",
+   "جامعة دراية"
+  ]
+ }
+}

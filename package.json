@@ -1,0 +1,52 @@
+{
+  "name": "global-explorer",
+  "version": "1.6.0",
+  "private": true,
+  "type": "module",
+  "description": "Global Companies & Countries Explorer",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "@fastify/static": "^11.0.0",
+    "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
+    "fastify": "^5.12.10",
+    "fflate": "^0.8.4",
+    "flag-icons": "^7.9.0",
+    "leaflet": "^1.9.4",
+    "leaflet.markercluster": "^1.5.3",
+    "pdfjs-dist": "^6.5.438",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sql.js": "^1.17.0"
+  },
+  "devDependencies": {
+    "@types/geojson": "^7946.0.16",
+    "@types/jsdom": "^30.0.0",
+    "@types/leaflet": "^1.9.23",
+    "@types/leaflet.markercluster": "^1.5.6",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/sql.js": "^1.16.1",
+    "@vitejs/plugin-react": "^6.4.0",
+    "esbuild": "^0.28.2",
+    "fake-indexeddb": "^6.2.9",
+    "jsdom": "^31.3.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  },
+  "scripts": {
+    "dev": "vite",
+    "dev:server": "node --disable-warning=ExperimentalWarning src/server/main.ts",
+    "build": "node pipeline/ensure-public.mjs && tsc -p . && vite build && npm run build:server",
+    "build:server": "esbuild src/server/main.ts --bundle --platform=node --format=esm --target=node22 --external:pg-native --outfile=dist/server.mjs --banner:js=\"import{createRequire as __cr}from'node:module';import{fileURLToPath as __fu}from'node:url';import{dirname as __dn}from'node:path';const require=__cr(import.meta.url),__filename=__fu(import.meta.url),__dirname=__dn(__filename);\"",
+    "start": "node --disable-warning=ExperimentalWarning dist/server.mjs",
+    "migrate": "node --disable-warning=ExperimentalWarning dist/server.mjs migrate",
+    "backup": "node --disable-warning=ExperimentalWarning dist/server.mjs backup",
+    "data:load": "node --disable-warning=ExperimentalWarning pipeline/build-db.ts",
+    "test": "node --disable-warning=ExperimentalWarning --test tests/core.test.ts tests/companies.test.ts tests/collect.test.ts tests/jobs.test.ts tests/match.test.ts tests/news.test.ts tests/server.test.ts tests/accounts.test.ts && node --disable-warning=ExperimentalWarning --test --test-force-exit tests/ui.test.ts tests/ui-companies.test.ts tests/ui-data.test.ts tests/ui-jobs.test.ts tests/ui-cv.test.ts tests/ui-news.test.ts tests/ui-server.test.ts tests/ui-more.test.ts tests/ui-admin.test.ts"
+  }
+}

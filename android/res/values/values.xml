@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app">مستكشف الدول</string>
+  <style name="App" parent="@android:style/Theme.Material.Light.NoActionBar"><item name="android:windowBackground">@color/bg</item><item name="android:statusBarColor">@color/bg</item><item name="android:navigationBarColor">@color/bg</item><item name="android:windowLightStatusBar">true</item></style>
+  <color name="bg">#f4f6f3</color>
+  <string name="dates">مواعيد ووظائف جديدة</string>
+</resources>

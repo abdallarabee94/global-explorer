@@ -1,0 +1,25 @@
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import type { Api } from '../../core/api.ts';
+import { tr, type Key, type Lang } from '../lib/i18n.ts';
+export interface Ctx { api: Api; lang: Lang; t: (k: Key) => string; n: (x: { name_en: string | null; name_ar: string | null }) => string; toast: (s: string) => void }
+export const AppCtx = createContext<Ctx>(null!);
+export const useApp = () => useContext(AppCtx);
+export const makeCtx = (api: Api, lang: Lang, toast: (s: string) => void): Ctx => ({ api, lang, t: tr(lang), n: (x) => (lang === 'ar' ? x.name_ar || x.name_en : x.name_en || x.name_ar) ?? '', toast });
+
+/** Runs a query when its inputs change and ignores answers that arrive late. */
+export function useQuery<T>(f: () => Promise<T>, deps: unknown[]): { data: T | undefined; error: string | null; busy: boolean } {
+  const [s, set] = useState<{ data: T | undefined; error: string | null; busy: boolean }>({ data: undefined, error: null, busy: true });
+  useEffect(() => { let on = true; set((o) => ({ ...o, busy: true })); f().then((data) => on && set({ data, error: null, busy: false }), (e) => { console.error(e); if (on) set({ data: undefined, error: String(e?.message ?? e), busy: false }); }); return () => { on = false; }; }, deps);
+  return s;
+}
+const P = {
+  news: 'M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-3 1.700M7 9h7M7 12.500h7M7 16h4', scale: 'M12 4v16M7 20h10M5 7h14M5 7l-2.500 6h5zM19 7l-2.500 6h5z', coin: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16ZM14.500 9.500c-.5-1-1.300-1.500-2.500-1.500-1.500 0-2.500.8-2.500 2s1 1.700 2.500 2 2.500.8 2.500 2-1 2-2.500 2c-1.200 0-2-.5-2.500-1.500M12 6.500V8m0 8v1.500', people: 'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7Zm-6 9c0-3.500 2.500-6 6-6s6 2.500 6 6M16 4.500a3.500 3.500 0 0 1 0 6.500M17.500 14.500c2 .8 3.500 2.800 3.500 5.500', eye: 'M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12ZM12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5Z',
+  bag: 'M4 8h16v11H4zM9 8V5.500h6V8M4 13h16M12 12v2.500', bell: 'M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15zM10 20.500h4',
+  building: 'M5 20.5V4.5h9v16M14 9h5v11.5M3 20.5h18M8 8h3M8 12h3M8 16h3', list: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01', copy: 'M9 9h11v11H9zM5 15H4V4h11v1', link: 'M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1', plus: 'M12 5v14M5 12h14', globe: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17ZM3.5 12h17M12 3.5c5 5 5 12 0 17-5-5-5-12 0-17', mail: 'M4 6h16v12H4zM4 7l8 6 8-6', bin: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',
+  home: 'M3 11.5 12 4l9 7.5M5.5 10v9.5h13V10', map: 'M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Zm0 0v14m6-12v14', flag: 'M6 21V4m0 1h11l-2 4 2 4H6', search: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm5 11.5L21 21', more: 'M4 7h16M4 12h16M4 17h16',
+  star: 'm12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.700l5.8-.8L12 3.600Z', back: 'M9 5l7 7-7 7', mic: 'M12 3.500a2.5 2.5 0 0 0-2.5 2.500v5a2.5 2.5 0 0 0 5 0V6A2.5 2.5 0 0 0 12 3.500ZM6 11a6 6 0 0 0 12 0M12 17v3.5', x: 'M6 6l12 12M18 6 6 18', share: 'M12 15V4m0 0L8 8m4-4 4 4M5 13v6.500h14V13', filter: 'M4 6h16M7 12h10M10 18h4', gear: 'M12 8.500a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm0-5v2.500m0 12v2.500M3.5 12H6m12 0h2.500M6 6l1.8 1.800m8.4 8.400L18 18M18 6l-1.8 1.800M7.8 16.2 6 18', db: 'M5 6c0-1.4 3.1-2.5 7-2.500S19 4.6 19 6s-3.1 2.5-7 2.500S5 7.4 5 6Zm0 0v12c0 1.4 3.1 2.5 7 2.500s7-1.1 7-2.500V6M5 12c0 1.4 3.1 2.5 7 2.500s7-1.1 7-2.5', chart: 'M4 20h16M7 20v-7m5 7V5m5 15v-10', up: 'M6 14l6-6 6 6', down: 'M6 10l6 6 6-6', file: 'M12 4v11m0 0-4-4m4 4 4-4M5 19.500h14', plane: 'M12 3c1 0 1.5 1.2 1.5 2.500V9.500L21 14v2l-7.5-2.200V18l2 1.500V21L12 20l-3.5 1v-1.500l2-1.500v-4.200L3 16v-2l7.5-4.500V5.500C10.5 4.2 11 3 12 3Z', pin: 'M12 21s6.5-6 6.5-11a6.5 6.5 0 1 0-13 0c0 5 6.5 11 6.5 11Zm0-13.500a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z',
+};
+export const Icon = ({ i, fill, flip }: { i: keyof typeof P; fill?: boolean; flip?: boolean }) => <svg className={'ic' + (flip ? ' flip' : '')} viewBox="0 0 24 24" aria-hidden="true" fill={fill ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={P[i]} /></svg>;
+export const Flag = ({ id, big }: { id: string; big?: boolean }) => <img className={big ? 'flag big' : 'flag'} src={`${import.meta.env.BASE_URL}flags/${id.toLowerCase()}.svg`} alt="" loading="lazy" width={big ? 96 : 32} height={big ? 72 : 24} />;
+export const Sec = ({ title, extra, children, id }: { title: ReactNode; extra?: ReactNode; children: ReactNode; id?: string }) => <section className="sec" id={id}><header><h2>{title}</h2>{extra}</header>{children}</section>;
+export const Seg = <V extends string>({ value, options, onChange, label }: { value: V; options: [V, string][]; onChange: (v: V) => void; label: string }) => <div className="seg" role="group" aria-label={label}>{options.map(([v, s]) => <button key={v} type="button" aria-pressed={v === value} onClick={() => onChange(v)}>{s}</button>)}</div>;
