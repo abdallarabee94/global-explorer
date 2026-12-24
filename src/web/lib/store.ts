@@ -7,7 +7,7 @@ import { KINDS, type Letter } from './letters.ts';
 import { STATUSES, TEXTS, blank, type Application, type Rule, type SavedJob } from './jobs.ts';
 
 export interface Ref { kind: Kind; id: string }
-export const SECTIONS = ['stats', 'jobs', 'sectors', 'priority', 'map', 'continents', 'companies', 'recents', 'biggest', 'richest', 'news', 'board', 'hiring', 'newest'] as const;
+export const SECTIONS = ['jobs', 'stats', 'sectors', 'priority', 'map', 'continents', 'companies', 'recents', 'biggest', 'richest', 'news', 'board', 'hiring', 'newest'] as const;
 /** The figures the home page can show; the person picks. */
 export const STATS = ['continents', 'countriesTerr', 'regions', 'cities', 'companies', 'factoriesT', 'sectorsN', 'multi', 'openJobs', 'hRemote', 'jobsToday', 'anToday', 'anChanged', 'egyptT', 'un', 'airports', 'ports', 'languages', 'hasSite', 'hiresRemote'] as const; export type Stat = (typeof STATS)[number];
 export interface Item { id: number; note: string; tags: string[]; at: string }
@@ -44,6 +44,8 @@ export function clean(x: any): State {
   const web = (v: any) => typeof v === 'string' && v.length < 2000 && /^https?:\/\//i.test(v);
   const home = arr(x.home, (h) => h && SECTIONS.includes(h.id), 20).map((h) => ({ id: h.id, on: !!h.on }));
   for (const [i, id] of SECTIONS.entries()) if (!home.some((h) => h.id === id)) home.splice(home.length ? i : home.length, 0, { id, on: true });
+  // the look of 1.7 opens the home page on jobs; an order the person changes later stays
+  if (x.look !== 2) home.sort((p, q) => Number(q.id === 'jobs') - Number(p.id === 'jobs'));
   return {
     lang: oneOf(x.lang, ['ar', 'en'], d.lang), look: 2, theme: x.look !== 2 && x.theme === 'auto' ? d.theme : oneOf(x.theme, ['auto', 'light', 'dark'], d.theme), accent: /^#[0-9a-f]{6}$/i.test(x.accent) && (x.look === 2 || x.accent !== '#0b7a75') ? x.accent : d.accent, bg: oneOf(x.bg, ['plain', 'grid', 'warm'], d.bg), view: oneOf(x.view, ['cards', 'list', 'table'], d.view), home,
     priority: Array.isArray(x.priority) ? arr(x.priority, code, 250) : d.priority,
