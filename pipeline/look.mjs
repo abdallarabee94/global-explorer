@@ -1,0 +1,4 @@
+/** Prints the titles of a daily file, one line each, to read what the rules let in. */
+import { readFileSync } from 'node:fs'; import { gunzipSync } from 'node:zlib';
+const p = JSON.parse(gunzipSync(readFileSync(process.argv[2])).toString()), i = (c) => p.cols.indexOf(c), src = new Map(p.sources.map((s) => [s[0], s[1]])), at = new Map(); for (const x of p.places) at.set(x[0], [...(at.get(x[0]) ?? []), x[1]]);
+const by = {}; for (const r of p.jobs) { const f = r[i('focus')] ?? '-', ev = r[i('evidence')] ? JSON.parse(r[i('evidence')]) : {}; console.log(['JOB', f, r[i('egypt_ok')] ?? '?', src.get(r[i('job_source_id')]), (at.get(r[0]) ?? []).join('+'), r[i('workplace')], String(r[i('title')]).slice(0, 90), String(r[i('company_name')]).slice(0, 30), r[i('egypt_ok')] ? String(r[i('egypt_evidence')]).slice(0, 110) : '', ev.focus ? JSON.stringify(ev.focus).slice(0, 200) : ''].join('\t').replace(/\n/g, ' ')); }

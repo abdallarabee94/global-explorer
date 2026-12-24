@@ -4,22 +4,18 @@ on:
     branches: [daily-jobs]
 permissions:
   contents: read
+  actions: read
 jobs:
-  try:
+  look:
     runs-on: ubuntu-latest
-    timeout-minutes: 200
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: node --disable-warning=ExperimentalWarning src/daily/run.ts out last 100
+        with: { node-version: 22 }
+      - run: gh run download 51643816038 -n daily -D earlier
         env:
-          DAILY_LIMIT: '0'
-      - uses: actions/upload-artifact@v7
-        with:
-          name: daily
-          path: out
-          retention-days: 3
+          GH_TOKEN: ${{ github.token }}
+      - run: node pipeline/look.mjs earlier/jobs.bin
+      - run: |
+          for b in tamara clearscoretechnologylimited lovehoneygroup; do for u in "https://boards-api.greenhouse.io/v1/boards/$b/jobs" "https://boards.eu.greenhouse.io/v1/boards/$b/jobs" "https://job-boards.eu.greenhouse.io/v1/boards/$b/jobs" "https://api.eu.greenhouse.io/v1/boards/$b/jobs" "https://job-boards.eu.greenhouse.io/$b"; do echo "PROBE $(curl -s -o /tmp/x -w '%{http_code} %{content_type} %{size_download}' -m 20 "$u") $u $(head -c 120 /tmp/x | tr '\n' ' ')"; done; done
