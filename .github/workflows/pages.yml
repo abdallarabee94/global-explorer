@@ -36,7 +36,7 @@ jobs:
           FROM_RUN: ${{ inputs.from_run }}
         run: |
           if [ -n "$FROM_RUN" ]; then mkdir -p earlier; gh run download "$FROM_RUN" -n daily -D earlier; node --disable-warning=ExperimentalWarning src/daily/run.ts daily earlier 0
-          else node --disable-warning=ExperimentalWarning src/daily/run.ts daily daily 130; fi
+          else node --disable-warning=ExperimentalWarning src/daily/run.ts daily daily 100; fi
       - uses: actions/cache/save@v6
         with: { path: daily, key: 'daily-${{ github.run_id }}' }
   deploy:
