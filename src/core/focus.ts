@@ -54,3 +54,8 @@ export function focusOf(title: string, text: string): { tags: string[]; said: Re
   const all = lines(text), base = [...on]; for (const [k, re, may] of TEXT) { if (on.includes(k) || !may(base)) continue; const l = all.find((x) => re.test(x)); if (l) { on.push(k); said[k] = cut(l); } }
   return { tags: FOCUS_KEYS.filter((k) => on.includes(k)), said };
 }
+/** The kinds of work of a job read earlier, by today's rules: the title again, and the sentences kept from its text. */
+export function focusAgain(title: string, had: Record<string, string> | undefined): { tags: string[]; said: Record<string, string> } {
+  const on = focusTitle(title), base = [...on], said: Record<string, string> = {}; if (on.length) for (const [k, re, may] of TEXT) if (had?.[k] && !on.includes(k) && may(base) && re.test(had[k]!)) { on.push(k); said[k] = had[k]!; }
+  return { tags: FOCUS_KEYS.filter((k) => on.includes(k)), said };
+}

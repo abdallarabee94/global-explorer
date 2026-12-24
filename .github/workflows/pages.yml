@@ -8,6 +8,11 @@ on:
   schedule:
     - cron: '12 3 * * *' # 5:12 in Cairo in winter, 6:12 in summer; GitHub may start later
   workflow_dispatch:
+    inputs:
+      from_run:
+        description: 'Take the job file of this earlier run and only sort it again, without reading the boards'
+        required: false
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -16,6 +21,7 @@ jobs:
     if: github.event_name != 'push' || contains(github.event.head_commit.message, '[jobs]')
     runs-on: ubuntu-latest
     timeout-minutes: 170
+    permissions: { contents: read, actions: read }
     concurrency: { group: jobs, cancel-in-progress: false }
     steps:
       - uses: actions/checkout@v7
@@ -25,7 +31,12 @@ jobs:
       - uses: actions/cache/restore@v6
         with: { path: daily, key: 'daily-${{ github.run_id }}', restore-keys: daily- }
       - name: Read the job boards
-        run: node --disable-warning=ExperimentalWarning src/daily/run.ts daily daily 130
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FROM_RUN: ${{ inputs.from_run }}
+        run: |
+          if [ -n "$FROM_RUN" ]; then mkdir -p earlier; gh run download "$FROM_RUN" -n daily -D earlier; node --disable-warning=ExperimentalWarning src/daily/run.ts daily earlier 0
+          else node --disable-warning=ExperimentalWarning src/daily/run.ts daily daily 130; fi
       - uses: actions/cache/save@v6
         with: { path: daily, key: 'daily-${{ github.run_id }}' }
   deploy:

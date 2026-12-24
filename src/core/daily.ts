@@ -1,7 +1,7 @@
 /** The file of the daily run: what it holds, how the run writes it, and how the app puts it in its database. It carries adverts only, never anything of the person's. */
 import type { Param, WritableDb } from './types.ts';
 import { JOB_COLS, SOURCE_COLS } from './jobsync.ts';
-import { FOCUS_KEYS } from './focus.ts';
+import { FOCUS_KEYS, focusAgain } from './focus.ts';
 
 export interface DailyField { jobs: number; egypt: number; fresh: number | null }
 export interface DailyService { boards: number; read: number; closed: number; failed: number; requests: number; error: string | null }
@@ -19,6 +19,13 @@ export async function packDaily(db: WritableDb, at: string): Promise<DailyPack> 
   const who = JOB_COLS.indexOf('company_name'), ti = JOB_COLS.indexOf('title'), feeds = new Set((await db.all(`SELECT id FROM job_sources WHERE system = 'himalayas'`)).map((r) => Number(r.id))), key = (r: Param[]) => `${r[who]}|${r[ti]}`.toLowerCase().replace(/[^\p{L}\p{N}|]+/gu, ' '), own = new Set(jobs.filter((r) => !feeds.has(Number(r[J_SRC]))).map(key));
   const keep = jobs.filter((r) => !feeds.has(Number(r[J_SRC])) || !own.has(key(r))), ids = new Set(keep.map((r) => Number(r[0]))), src = new Set(keep.map((r) => Number(r[J_SRC])));
   return { v: 1, at, cols: [...JOB_COLS], sources: (await db.all('SELECT * FROM job_sources WHERE kept_jobs > 0 ORDER BY sort, id')).filter((r) => src.has(Number(r.id))).map(pick(SOURCE_COLS)), jobs: keep, places: (await db.all('SELECT * FROM job_places ORDER BY job_id')).filter((r) => ids.has(Number(r.job_id))).map(pick(PLACE)) };
+}
+/** Sorts the rows again by today's rules, so a corrected rule also reaches adverts that were read before it. Jobs outside the six kinds stay only when they are in one of the near countries or open to Egypt. */
+export function retagDaily(p: DailyPack, near: string[]): DailyPack {
+  const ti = p.cols.indexOf('title'), ev = p.cols.indexOf('evidence'), fo = p.cols.indexOf('focus'), eg = p.cols.indexOf('egypt_ok'), id = p.cols.indexOf('id'), at = new Map<number, string[]>(); for (const x of p.places) (at.get(Number(x[0])) ?? at.set(Number(x[0]), []).get(Number(x[0]))!).push(String(x[1]));
+  const jobs = p.jobs.map((r) => { const e = r[ev] ? JSON.parse(String(r[ev])) : {}, f = focusAgain(String(r[ti] ?? ''), e.focus), n = [...r]; delete e.focus; if (Object.keys(f.said).length) e.focus = f.said; n[ev] = Object.keys(e).length ? JSON.stringify(e) : null; n[fo] = f.tags.length ? `,${f.tags.join(',')},` : null; return n; })
+    .filter((r) => r[fo] || Number(r[eg]) === 1 || (at.get(Number(r[id])) ?? []).some((c) => near.includes(c)));
+  const ids = new Set(jobs.map((r) => Number(r[id]))); return { ...p, jobs, places: p.places.filter((x) => ids.has(Number(x[0]))) };
 }
 /** Puts the file in place of what the last one brought. A board this device read later than the run keeps its own rows. */
 export async function applyDaily(db: WritableDb, p: DailyPack, before: number[] = []): Promise<number[]> {
