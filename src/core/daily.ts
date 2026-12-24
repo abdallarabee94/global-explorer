@@ -2,7 +2,7 @@
 import type { Param, WritableDb } from './types.ts';
 import { JOB_COLS, SOURCE_COLS } from './jobsync.ts';
 import { FOCUS_KEYS, focusAgain } from './focus.ts';
-import { egyptAgain } from './jobtext.ts';
+import { egyptAgain, levelFor } from './jobtext.ts';
 
 export interface DailyField { jobs: number; egypt: number; fresh: number | null }
 export interface DailyService { boards: number; read: number; closed: number; failed: number; requests: number; error: string | null }
@@ -18,13 +18,16 @@ export async function packDaily(db: WritableDb, at: string): Promise<DailyPack> 
   for (const r of jobs) if (r[ev]) { const { contact: _c, ...e } = JSON.parse(String(r[ev])); r[ev] = Object.keys(e).length ? JSON.stringify(e) : null; }
   // an advert that an open feed copied from the employer's own board is listed once, with the board's own link
   const who = JOB_COLS.indexOf('company_name'), ti = JOB_COLS.indexOf('title'), feeds = new Set((await db.all(`SELECT id FROM job_sources WHERE system = 'himalayas'`)).map((r) => Number(r.id))), key = (r: Param[]) => `${r[who]}|${r[ti]}`.toLowerCase().replace(/[^\p{L}\p{N}|]+/gu, ' '), own = new Set(jobs.filter((r) => !feeds.has(Number(r[J_SRC]))).map(key));
-  const keep = jobs.filter((r) => !feeds.has(Number(r[J_SRC])) || !own.has(key(r))), ids = new Set(keep.map((r) => Number(r[0]))), src = new Set(keep.map((r) => Number(r[J_SRC])));
+  const lo = JOB_COLS.indexOf('location_text'), fi = JOB_COLS.indexOf('first_seen_at'), po = JOB_COLS.indexOf('posted_on'), one = new Map<string, Param[]>(), same = (r: Param[]) => key(r) + '|' + String(r[lo] ?? '').toLowerCase();
+  // the same title of one employer in one place is listed once, though some put it up many times: the one known longest, so that it doesn't look new again
+  for (const r of jobs) { const o = one.get(same(r)), v = (x: Param[]) => `${x[fi]}|${10000000 - Number(String(x[po] ?? '').replace(/-/g, '') || 0)}`; if (!o || v(r) < v(o)) one.set(same(r), r); }
+  const keep = jobs.filter((r) => one.get(same(r)) === r && (!feeds.has(Number(r[J_SRC])) || !own.has(key(r)))), ids = new Set(keep.map((r) => Number(r[0]))), src = new Set(keep.map((r) => Number(r[J_SRC])));
   return { v: 1, at, cols: [...JOB_COLS], sources: (await db.all('SELECT * FROM job_sources WHERE kept_jobs > 0 ORDER BY sort, id')).filter((r) => src.has(Number(r.id))).map(pick(SOURCE_COLS)), jobs: keep, places: (await db.all('SELECT * FROM job_places ORDER BY job_id')).filter((r) => ids.has(Number(r.job_id))).map(pick(PLACE)) };
 }
 /** Sorts the rows again by today's rules, so a corrected rule also reaches adverts that were read before it. Jobs outside the six kinds stay only when they are in one of the near countries or open to Egypt. */
 export function retagDaily(p: DailyPack, near: string[]): DailyPack {
-  const ti = p.cols.indexOf('title'), ev = p.cols.indexOf('evidence'), fo = p.cols.indexOf('focus'), eg = p.cols.indexOf('egypt_ok'), es = p.cols.indexOf('egypt_evidence'), lo = p.cols.indexOf('location_text'), id = p.cols.indexOf('id'), at = new Map<number, string[]>(); for (const x of p.places) (at.get(Number(x[0])) ?? at.set(Number(x[0]), []).get(Number(x[0]))!).push(String(x[1]));
-  const jobs = p.jobs.map((r) => { const e = r[ev] ? JSON.parse(String(r[ev])) : {}, f = focusAgain(String(r[ti] ?? ''), e.focus), n = [...r]; delete e.focus; if (Object.keys(f.said).length) e.focus = f.said; n[ev] = Object.keys(e).length ? JSON.stringify(e) : null; n[fo] = f.tags.length ? `,${f.tags.join(',')},` : null; const x = r[eg] === null || (at.get(Number(r[id])) ?? []).includes('EG') ? undefined : egyptAgain(Number(r[eg]), r[es] as string | null, r[lo] as string | null, at.has(Number(r[id]))); if (x !== undefined) { n[eg] = x?.ok ?? null; n[es] = x?.said ?? null; } return n; })
+  const ti = p.cols.indexOf('title'), ev = p.cols.indexOf('evidence'), fo = p.cols.indexOf('focus'), le = p.cols.indexOf('level'), eg = p.cols.indexOf('egypt_ok'), es = p.cols.indexOf('egypt_evidence'), lo = p.cols.indexOf('location_text'), id = p.cols.indexOf('id'), at = new Map<number, string[]>(); for (const x of p.places) (at.get(Number(x[0])) ?? at.set(Number(x[0]), []).get(Number(x[0]))!).push(String(x[1]));
+  const jobs = p.jobs.map((r) => { const e = r[ev] ? JSON.parse(String(r[ev])) : {}, f = focusAgain(String(r[ti] ?? ''), e.focus), n = [...r]; delete e.focus; if (Object.keys(f.said).length) e.focus = f.said; n[ev] = Object.keys(e).length ? JSON.stringify(e) : null; n[le] = levelFor(r[le] as string | null, String(r[ti] ?? '')); n[fo] = f.tags.length ? `,${f.tags.join(',')},` : null; const x = r[eg] === null || (at.get(Number(r[id])) ?? []).includes('EG') ? undefined : egyptAgain(Number(r[eg]), r[es] as string | null, r[lo] as string | null, at.has(Number(r[id]))); if (x !== undefined) { n[eg] = x?.ok ?? null; n[es] = x?.said ?? null; } return n; })
     .filter((r) => r[fo] || Number(r[eg]) === 1 || (at.get(Number(r[id])) ?? []).some((c) => near.includes(c)));
   const ids = new Set(jobs.map((r) => Number(r[id]))); return { ...p, jobs, places: p.places.filter((x) => ids.has(Number(x[0]))) };
 }

@@ -126,3 +126,4 @@ h1 { font-weight: 700; } .pagehead h1 { font-size: 1.55rem; }
 .roundbtn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 0; background: #fff; color: #1b2f74; box-shadow: 0 4px 10px #0003; } .roundbtn:disabled { opacity: 1; } .roundbtn:disabled .ic { animation: spin 1s linear infinite; }
 .ball { position: absolute; z-index: -1; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #ffe28a, #f8bf2c 45%, #dd8f08); box-shadow: 0 6px 14px #0000003d; } .b1 { width: 74px; height: 74px; inset-inline-end: 34px; top: 20px; } .b2 { width: 42px; height: 42px; inset-inline-end: 18px; top: 12px; } .b3 { width: 48px; height: 48px; inset-inline-end: 118px; bottom: -28px; }
 .navy + .tiles { margin-top: 0; } .tiles + .seg { margin-bottom: 12px; } @media (prefers-reduced-motion: reduce) { .roundbtn:disabled .ic { animation: none; } }
+.scorecard .acts2 { margin-top: 12px; } .sec + .facts { margin-top: 16px; }

@@ -25,7 +25,7 @@ export interface State {
 }
 export const ACCENTS = ['#2449b8', '#0b7a75', '#b4491f', '#7a3f9d', '#2d7d3a', '#a8324a'];
 export const defaults = (): State => ({
-  lang: 'ar', look: 2, theme: 'light', accent: ACCENTS[0]!, bg: 'grid', view: 'cards', home: SECTIONS.map((id) => ({ id, on: true })),
+  lang: 'ar', look: 3, theme: 'light', accent: ACCENTS[0]!, bg: 'grid', view: 'cards', home: SECTIONS.map((id) => ({ id, on: true })),
   priority: ['EG', 'SA', 'AE', 'QA', 'KW', 'BH', 'OM', 'DE', 'GB', 'FR', 'NL', 'CY', 'CH', 'IE', 'US', 'CA', 'AU'],
   favs: [], lists: [], recents: [], history: [], searches: [], jobs: [], apps: [], rules: [], me: DEFAULT_PROFILE, cv: null, letters: [], asks: [], people: [], compare: [], compares: [], weights: { egypt: 2, open: 1, remote: 1 }, stats: STATS.slice(0, 14), sectors: [], digest: { every: 'off', hour: 9, seen: '' }, appView: 'cards',
 });
@@ -45,9 +45,9 @@ export function clean(x: any): State {
   const home = arr(x.home, (h) => h && SECTIONS.includes(h.id), 20).map((h) => ({ id: h.id, on: !!h.on }));
   for (const [i, id] of SECTIONS.entries()) if (!home.some((h) => h.id === id)) home.splice(home.length ? i : home.length, 0, { id, on: true });
   // the look of 1.7 opens the home page on jobs; an order the person changes later stays
-  if (x.look !== 2) home.sort((p, q) => Number(q.id === 'jobs') - Number(p.id === 'jobs'));
+  if (x.look !== 3) home.sort((p, q) => Number(q.id === 'jobs') - Number(p.id === 'jobs'));
   return {
-    lang: oneOf(x.lang, ['ar', 'en'], d.lang), look: 2, theme: x.look !== 2 && x.theme === 'auto' ? d.theme : oneOf(x.theme, ['auto', 'light', 'dark'], d.theme), accent: /^#[0-9a-f]{6}$/i.test(x.accent) && (x.look === 2 || x.accent !== '#0b7a75') ? x.accent : d.accent, bg: oneOf(x.bg, ['plain', 'grid', 'warm'], d.bg), view: oneOf(x.view, ['cards', 'list', 'table'], d.view), home,
+    lang: oneOf(x.lang, ['ar', 'en'], d.lang), look: 3, theme: !(x.look >= 2) && x.theme === 'auto' ? d.theme : oneOf(x.theme, ['auto', 'light', 'dark'], d.theme), accent: /^#[0-9a-f]{6}$/i.test(x.accent) && (x.look >= 2 || x.accent !== '#0b7a75') ? x.accent : d.accent, bg: oneOf(x.bg, ['plain', 'grid', 'warm'], d.bg), view: oneOf(x.view, ['cards', 'list', 'table'], d.view), home,
     priority: Array.isArray(x.priority) ? arr(x.priority, code, 250) : d.priority,
     favs: arr(x.favs, ref, 5000).map((f) => ({ kind: f.kind, id: f.id, at: String(f.at ?? '') })), lists: arr(x.lists, (l) => l && typeof l.name === 'string' && l.name.trim(), 300).map((l, i) => ({ id: str(l.id, 40) || 'l' + i, name: str(l.name, 80), note: str(l.note, 1000), items: arr(l.items, (y) => y && Number.isInteger(y.id) && y.id > 0, 5000).map((y) => ({ id: y.id, note: str(y.note, 1000), tags: arr(y.tags, (g) => typeof g === 'string', 20).map((g) => str(g, 40)), at: str(y.at, 30) })) })), recents: arr(x.recents, ref, 12).map((r) => ({ kind: r.kind, id: r.id })),
     history: arr(x.history, (h) => typeof h === 'string', 50), searches: arr(x.searches, (s) => s && typeof s.q === 'string', 100).map((s) => ({ q: s.q, kind: String(s.kind ?? ''), continent: String(s.continent ?? '') })),
