@@ -1,32 +1,73 @@
+# Publishes the web version after a change to the code, and once a day with new jobs.
+# The daily job file is kept in the cache and on the site itself. It holds adverts only, nothing personal.
 name: Publish web version
 on:
   push:
     branches: [main]
+    paths-ignore: ['docs/jobs-log.csv']
+  schedule:
+    - cron: '12 3 * * *' # 5:12 in Cairo in winter, 6:12 in summer; GitHub may start later
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
-concurrency:
-  group: pages
-  cancel-in-progress: true
 jobs:
-  deploy:
+  jobs:
+    name: Collect jobs
+    if: github.event_name != 'push' || contains(github.event.head_commit.message, '[jobs]')
     runs-on: ubuntu-latest
+    timeout-minutes: 170
+    concurrency: { group: jobs, cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - uses: actions/cache/restore@v6
+        with: { path: daily, key: 'daily-${{ github.run_id }}', restore-keys: daily- }
+      - name: Read the job boards
+        run: node --disable-warning=ExperimentalWarning src/daily/run.ts daily daily 130
+      - uses: actions/cache/save@v6
+        with: { path: daily, key: 'daily-${{ github.run_id }}' }
+  deploy:
+    name: Publish
+    needs: jobs
+    if: always() && !cancelled()
+    runs-on: ubuntu-latest
+    permissions: { contents: read, pages: write, id-token: write }
+    concurrency: { group: pages, cancel-in-progress: true }
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
+        with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npx tsc -p . && npx vite build
+      - uses: actions/cache/restore@v6
+        with: { path: daily, key: 'daily-${{ github.run_id }}', restore-keys: daily- }
+      - name: Add the latest jobs
+        run: |
+          SITE="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/daily"
+          mkdir -p daily dist/web/daily
+          if [ ! -s daily/jobs.bin ]; then echo "no copy in the cache, taking the one on the site"; for f in info.json jobs.bin; do curl -fsSL --retry 3 -o "daily/$f" "$SITE/$f" || rm -f "daily/$f"; done; fi
+          if [ -s daily/jobs.bin ] && [ -s daily/info.json ]; then cp daily/jobs.bin daily/info.json dist/web/daily/; ls -la dist/web/daily; else echo "::warning::no job file yet"; fi
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
-        with:
-          path: dist/web
+        with: { path: dist/web }
       - id: deploy
         uses: actions/deploy-pages@v5
+  log:
+    name: Write the day's numbers
+    needs: [jobs, deploy]
+    if: needs.jobs.result == 'success' && needs.deploy.result == 'success'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache/restore@v6
+        with: { path: daily, key: 'daily-${{ github.run_id }}', restore-keys: daily- }
+      - run: |
+          node pipeline/jobs-log.mjs daily/info.json docs/jobs-log.csv
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/jobs-log.csv; git diff --cached --quiet || { git commit -m "Jobs of $(date -u +%F)"; git pull --rebase origin main; git push origin HEAD:main; }

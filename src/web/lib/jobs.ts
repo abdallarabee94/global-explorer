@@ -3,6 +3,7 @@ import type { Api } from '../../core/api.ts';
 import { EMPLOYMENT, JOB_FIELDS, LEVELS, QUALS, WORKPLACES, type Named3 } from '../../core/jobtext.ts';
 import type { JobFilter, JobRow, NewsFilter } from '../../core/types.ts';
 import type { MatchFilter, MatchRow, Profile } from '../../core/match.ts';
+import { FOCUS } from '../../core/focus.ts';
 import { fmt, type Lang } from './i18n.ts';
 import { get, set, type State } from './store.ts';
 import { csv, printHtml, saveFile } from './data.ts';
@@ -10,13 +11,16 @@ import { writeXlsx, type Cell } from './xlsx.ts';
 
 export const word = (l: Named3[], k: string | null | undefined, lang: Lang) => { const x = l.find((y) => y[0] === k); return x ? x[lang === 'ar' ? 1 : 2] : null; };
 export const fieldName = (k: string | null, lang: Lang) => word(JOB_FIELDS, k, lang) ?? '', levelName = (k: string | null, lang: Lang) => word(LEVELS, k, lang), workName = (k: string | null, lang: Lang) => word(WORKPLACES, k, lang), typeName = (k: string | null, lang: Lang) => word(EMPLOYMENT, k, lang), qualName = (k: string, lang: Lang) => word(QUALS, k, lang) ?? k;
+export const focusName = (k: string | null | undefined, lang: Lang) => word(FOCUS, k, lang) ?? '';
+/** A link that already narrows the list to something else shows every job of it; the plain list opens on the person's own fields. */
+export const scopeOf = (f: Record<string, string>) => f.focus ?? (Object.keys(f).some((k) => !['sort', 'min', 'since', 'days'].includes(k)) ? 'all' : 'mine');
 const PER: Record<string, [string, string]> = { hour: ['في الساعة', 'an hour'], day: ['في اليوم', 'a day'], week: ['في الأسبوع', 'a week'], month: ['في الشهر', 'a month'], year: ['في السنة', 'a year'] };
 export const LANG_NAMES = ['ar', 'en', 'fr', 'de', 'es', 'it', 'pt', 'nl', 'tr', 'ru', 'zh', 'ja', 'ko', 'hi', 'ur', 'pl', 'he', 'el', 'sv', 'da', 'no', 'fi'];
 export const langName = (c: string, lang: Lang) => { try { return new Intl.DisplayNames([lang === 'ar' ? 'ar' : 'en'], { type: 'language' }).of(c) ?? c; } catch { return c; } };
 /** Pay exactly as advertised. */
 export function payText(j: Pick<JobRow, 'salary_min' | 'salary_max' | 'salary_currency' | 'salary_period'>, lang: Lang): string | null { const a = j.salary_min, b = j.salary_max; if ((a == null && b == null) || !j.salary_currency) return null; const f = (n: number) => fmt(n, lang, { maximumFractionDigits: n < 200 ? 2 : 0 }), v = a != null && b != null && a !== b ? `${f(a)} - ${f(b)}` : f((a ?? b)!); return `${v} ${j.salary_currency} ${PER[j.salary_period ?? '']?.[lang === 'ar' ? 0 : 1] ?? ''}`.trim(); }
 
-export const JOB_FILTERS = ['q', 'country', 'region', 'continent', 'group', 'industry', 'field', 'company', 'board', 'work', 'type', 'level', 'years', 'paid', 'cur', 'pay', 'egypt', 'intl', 'visa', 'move', 'lang', 'days', 'watch'] as const;
+export const JOB_FILTERS = ['q', 'country', 'region', 'continent', 'group', 'industry', 'focus', 'field', 'company', 'board', 'work', 'type', 'level', 'years', 'paid', 'cur', 'pay', 'egypt', 'intl', 'visa', 'move', 'lang', 'days', 'watch'] as const;
 export function toJobFilter(f: Record<string, string>, watch: number[]): JobFilter { const o: Record<string, unknown> = {}; for (const k of [...JOB_FILTERS, 'sort', 'since']) if (f[k]) o[k] = ['company', 'board', 'years', 'pay', 'days'].includes(k) ? Number(f[k]) : f[k]; if (f.watch) o.watch = watch.join(','); return o as JobFilter; }
 export const NEWS_FILTERS = ['q', 'kind', 'country', 'group', 'continent', 'company', 'industry', 'watch', 'known', 'official', 'days'] as const;
 export function toNewsFilter(f: Record<string, string>, watch: number[]): NewsFilter { const o: Record<string, unknown> = {}; for (const k of [...NEWS_FILTERS, 'since', 'sort']) if (f[k]) o[k] = k === 'company' || k === 'days' ? Number(f[k]) : f[k]; if (f.watch) o.watch = watch.join(',') || '0'; return o as NewsFilter; }

@@ -37,7 +37,7 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         web = new WebView(this);
-        web.setBackgroundColor(Color.parseColor("#f4f6f3"));
+        web.setBackgroundColor(Color.parseColor("#edf2fc"));
         setContentView(web);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -187,7 +187,7 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void setBars(final boolean dark) {
             runOnUiThread(new Runnable() { @Override public void run() {
-                int c = Color.parseColor(dark ? "#0f1a1e" : "#f4f6f3");
+                int c = Color.parseColor(dark ? "#0e1529" : "#edf2fc");
                 getWindow().setStatusBarColor(c); getWindow().setNavigationBarColor(c); web.setBackgroundColor(c);
                 int f = 0; if (!dark) { f = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR; if (Build.VERSION.SDK_INT >= 26) f |= 0x10; }
                 getWindow().getDecorView().setSystemUiVisibility(f);

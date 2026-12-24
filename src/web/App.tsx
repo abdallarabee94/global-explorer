@@ -41,7 +41,7 @@ export function App() {
   const ctx = useMemo(() => (api ? makeCtx(api, s.lang, toast) : null), [api, s.lang]);
   useEffect(() => {
     const r = document.documentElement; r.lang = s.lang; r.dir = s.lang === 'ar' ? 'rtl' : 'ltr'; r.dataset.bg = s.bg; r.style.setProperty('--accent-base', s.accent); document.title = t('app');
-    const mq = matchMedia('(prefers-color-scheme: dark)'), f = () => { const d = s.theme === 'dark' || (s.theme === 'auto' && mq.matches); r.dataset.theme = d ? 'dark' : 'light'; document.querySelector('meta[name=theme-color]')?.setAttribute('content', d ? '#0f1a1e' : '#f4f6f3'); (window as any).GEAndroid?.setBars(d); };
+    const mq = matchMedia('(prefers-color-scheme: dark)'), f = () => { const d = s.theme === 'dark' || (s.theme === 'auto' && mq.matches); r.dataset.theme = d ? 'dark' : 'light'; document.querySelector('meta[name=theme-color]')?.setAttribute('content', d ? '#0e1529' : '#edf2fc'); (window as any).GEAndroid?.setBars(d); };
     f(); mq.addEventListener('change', f); return () => mq.removeEventListener('change', f);
   }, [s.lang, s.theme, s.bg, s.accent]);
   useEffect(() => { if (api) remind(s.apps); }, [!!api, s.lang]);

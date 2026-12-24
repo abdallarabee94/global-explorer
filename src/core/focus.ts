@@ -20,8 +20,10 @@ const HOSTING = [/\b(web ?hosting|hosting (support|engineer|specialist|admin\w*|
 const CLOUD = [/\bcloud (technical |customer |infrastructure |platform |systems? )?(support|operations|ops|admin\w*|technician|specialist|help ?desk|services? (engineer|specialist|support|analyst|technician)|analyst|associate|operator|sysadmin)\b/, /\b(support|help ?desk|service ?desk|administrator|technician)\b.*\bcloud\b/, /\b(aws|azure|gcp|google cloud) (cloud )?(support|admin\w*|operations|technician|specialist)\b/, /\b(support|administrator|technician)\b.*\b(aws|azure|gcp)\b/, /دعم سحابي|سحابه/];
 const CUSTOMER = [
   /\b(customer|client|consumer|member|user|player|gamer|merchant|partner|seller|guest|subscriber|cardholder|trader|community)s? (technical )?(support|services?|care|happiness|experience|relations|assistance|help|onboarding|solutions|advocacy|operations|enquir\w*|inquir\w*)\b/, /\bcustomer (advocate|advis\w*|agent|assistant|representative|specialist|associate|champion|expert|hero|consultant)\b/, /\b(customer|client) success\b/,
-  /\b(call|contact) cent(er|re)\b/, /\b(live ?chat|chat support|email support|phone support|telephone (agent|operator|advisor)|inbound|bilingual support|multilingual support|trust and safety support)\b/, /\bsupport (specialist|representative|rep|agent|associate|advis\w*|officer|executive|professional|coordinator|consultant|team|lead|manager|supervisor|assistant|hero|expert|operations)\b/, /خدمه العملاء|خدمة العملاء|خدمه عملاء|خدمة عملاء|دعم العملاء|دعم عملاء|كول سنتر|رعايه العملاء|رعاية العملاء|علاقات العملاء/,
+  /\b(call|contact) cent(er|re)\b/, /\b(live ?chat|chat support|email support|phone support|telephone (agent|operator|advisor)|inbound|bilingual support|multilingual support|trust and safety support)\b/, /خدمه العملاء|خدمة العملاء|خدمه عملاء|خدمة عملاء|دعم العملاء|دعم عملاء|كول سنتر|رعايه العملاء|رعاية العملاء|علاقات العملاء/,
 ];
+/** "Support specialist" with nothing before it is customer support; "IT support specialist" is not. */
+const PLAIN = /\bsupport (specialist|representative|rep|agent|associate|advis\w*|officer|executive|professional|coordinator|consultant|team|lead|manager|supervisor|assistant|hero|expert|operations)\b/;
 /** "Support" words that mean selling or office help when they stand with these. */
 const NOT_CUSTOMER = /\b((sales|business|administrative|admin|executive|marketing|finance|financial|accounting|legal|hr|people|payroll|procurement|project|program(me)?|logistics|supply|production|manufacturing|event|research|training|creative|design|data|policy|office|operations|operational|maintenance|engineering|construction|field|procedure|academic|commercial|bid|tender|order|claims|clinic|community living|employment|residential|youth|crisis|mission|flight|security|fleet) support|customer (service|support) (engineer|technician|driver|mechanic)|field service|customer (marketing|insights?|analytics|data|engineering|acquisition|education|growth|reference)|user (experience|research\w*|interface|acquisition|operations)|guest (house|room|service agent|services? (agent|manager|associate))|partner (marketing|sales|operations)|community (relations|manager|services?|care|support)|event)\b/;
 
@@ -34,7 +36,7 @@ export function focusTitle(title: string): string[] {
     if (hit(DOMAIN) && !/\b(architect|developer|software engineer|sales|domain (lead|expert|owner))\b/.test(t)) out.push('domain');
     if (hit(HOSTING) && !/\b(sales|event|party|developer)\b/.test(t)) out.push('hosting');
     if (hit(CLOUD) && !/\b(architect|developer|sales|finance|financial|security)\b/.test(t)) out.push('cloud');
-    if (hit(CUSTOMER) && !build && !NOT_CUSTOMER.test(t)) out.push('customer');
+    if ((hit(CUSTOMER) || (!out.length && PLAIN.test(t))) && !build && !NOT_CUSTOMER.test(t)) out.push('customer');
   }
   return out;
 }
