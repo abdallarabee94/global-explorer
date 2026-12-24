@@ -26,12 +26,13 @@ for (const [id, at, on] of state) await db.all('UPDATE job_sources SET checked_a
 console.log(`last file: ${prev ? `${prev.at}, ${prev.jobs.length} jobs` : 'none'}; state: ${state.length} boards`);
 
 const start = new Date().toISOString(), services: Record<string, DailyService> = {}, pace = new Map(Object.entries(PACE).map(([k, [gap]]) => [k, { gap, next: 0, hold: 0 }])), svc = (s: string) => (services[s] ??= { boards: 0, read: 0, closed: 0, failed: 0, requests: 0, error: null });
+const why = new Set<string>();
 async function ask(service: string, url: string, headers: Record<string, string> = {}, max = 12_000_000): Promise<{ status: number; text: string }> {
   const p = pace.get(service)!; for (let t = 0; ; t++) {
     const now = Date.now(), at = Math.max(now, p.next, p.hold); p.next = at + p.gap; if (at > now) await sleep(at - now); svc(service).requests++;
-    let r: Response; try { r = await fetch(url, { headers: { 'user-agent': AGENT, ...headers }, signal: AbortSignal.timeout(45000) }); } catch (e: any) { if (t < 2) { await sleep(2000 * (t + 1)); continue; } throw new Error(`${service} ${e?.name === 'TimeoutError' ? 'timeout' : 'network'}`); }
+    let r: Response; try { r = await fetch(url, { headers: { 'user-agent': AGENT, ...headers }, signal: AbortSignal.timeout(45000) }); } catch (e: any) { if (t < 2) { await sleep(2000 * (t + 1)); continue; } if (!why.has(service)) { why.add(service); console.log(service, url, String(e), String(e?.cause?.code ?? e?.cause ?? '')); } throw new Error(`${service} ${e?.name === 'TimeoutError' ? 'timeout' : 'network'}`); }
     if ((r.status === 429 || r.status === 503) && t < 4) { const w = Math.min(180, Number(r.headers.get('retry-after')) || 15 * 2 ** t) * 1000; await r.body?.cancel(); if (Date.now() > p.hold) { p.gap = Math.min(p.gap * 1.6, 6000); console.log(`${service}: ${r.status}, waiting ${w / 1000} s, gap now ${Math.round(p.gap)} ms`); } p.hold = Math.max(p.hold, Date.now() + w); continue; }
-    const text = await r.text().catch(() => { throw new Error(`${service} network`); }); if (text.length > max * 2) throw new Error(`${service} size`); return { status: r.status, text };
+    const text = await r.text().catch((e) => { console.log(service, 'answer cut', url, String(e?.name ?? e)); throw new Error(`${service} network`); }); if (text.length > max * 2) throw new Error(`${service} size`); return { status: r.status, text };
   }
 }
 let q: Promise<unknown> = Promise.resolve(); const lock = <T>(f: () => Promise<T>): Promise<T> => { const j = q.then(f); q = j.catch(() => {}); return j; };
@@ -41,7 +42,7 @@ const all = await db.all(`SELECT * FROM job_sources WHERE system NOT IN ('himala
 const only = Number(process.env.DAILY_LIMIT ?? 0), errors = new Map<string, number>();
 await Promise.all([...by].map(async ([sys, rows]) => {
   const list = only ? rows.slice(0, only) : rows, s = svc(sys); s.boards += rows.length; let i = 0, row = 0;
-  await Promise.all(Array.from({ length: PACE[sys]![1] }, async () => { while (i < list.length && Date.now() < stopAt && row < 60) { const r = list[i++]!; try { const x = await jobs.sync({ ...r, active: 1 }, SETTINGS); const on = (await db.all('SELECT active, last_error FROM job_sources WHERE id = ?', [r.id]))[0]!; if (x.failed) { s.failed++; row++; const k = `${sys}: ${on.last_error}`; errors.set(k, (errors.get(k) ?? 0) + 1); s.error = on.last_error; } else { row = 0; s.read++; if (!Number(on.active)) s.closed++; } } catch (e: any) { row++; s.failed++; s.error = String(e?.message ?? e).slice(0, 120); const k = `${sys}: ${s.error}`; errors.set(k, (errors.get(k) ?? 0) + 1); } } }));
+  await Promise.all(Array.from({ length: PACE[sys]![1] }, async () => { while (i < list.length && Date.now() < stopAt && row < 60) { const r = list[i++]!; try { const x = await jobs.sync({ ...r, active: 1 }, SETTINGS); const on = (await db.all('SELECT active, last_error FROM job_sources WHERE id = ?', [r.id]))[0]!; if (!Number(on.active)) { row = 0; s.closed++; } else if (x.failed) { s.failed++; row++; const k = `${sys}: ${on.last_error}`; errors.set(k, (errors.get(k) ?? 0) + 1); s.error = on.last_error; } else { row = 0; s.read++; } } catch (e: any) { row++; s.failed++; s.error = String(e?.message ?? e).slice(0, 120); const k = `${sys}: ${s.error}`; errors.set(k, (errors.get(k) ?? 0) + 1); } } }));
   console.log(`${sys}: ${JSON.stringify(s)} after ${Math.round((Date.now() - begun) / 60e3)} min`);
 }));
 { const s = svc('himalayas'); s.boards = 1; try { let at: string | null = null, n = 0; do { const x = await jobs.remote(SETTINGS, at); at = x.next; n += x.done; } while (at && Date.now() < stopAt + 10 * 60e3); s.read = 1; console.log(`himalayas: ${n} adverts seen`); } catch (e: any) { s.failed = 1; s.error = String(e?.message ?? e).slice(0, 120); console.log('himalayas', s.error); } }

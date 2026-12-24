@@ -46,7 +46,7 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setTextZoom(Math.round(getResources().getConfiguration().fontScale * 100));
-        s.setUserAgentString(s.getUserAgentString() + " GlobalExplorer/1.3");
+        s.setUserAgentString(s.getUserAgentString() + " GlobalExplorer/1.7");
         web.addJavascriptInterface(new Bridge(), "GEAndroid");
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
@@ -69,6 +69,7 @@ public class MainActivity extends Activity {
                 try { startActivityForResult(i, PICK); return true; } catch (ActivityNotFoundException e) { picking = null; return false; }
             }
         });
+        try { Daily.plan(getApplicationContext()); } catch (RuntimeException e) { android.util.Log.e("GlobalExplorer", "plan", e); }
         if (saved != null) web.restoreState(saved); else web.loadUrl("https://" + HOST + "/index.html" + page(getIntent()));
     }
     /** The screen a notification asks for. Only the app's own short addresses are accepted. */
@@ -79,7 +80,9 @@ public class MainActivity extends Activity {
         String p = path == null || path.equals("/") ? "index.html" : path.substring(1);
         try {
             if (p.contains("..")) throw new java.io.FileNotFoundException(p);
-            InputStream in = getAssets().open("web/" + p);
+            // the daily jobs come from the last download, and from the APK until there is one
+            File day = p.equals("daily/info.json") || p.equals("daily/jobs.bin") ? Daily.file(this, p.substring(6)) : null;
+            InputStream in = day != null && day.exists() && Daily.file(this, "info.json").exists() ? new java.io.FileInputStream(day) : getAssets().open("web/" + p);
             return new WebResourceResponse(mime(p), mime(p).startsWith("text") || p.endsWith("json") ? "utf-8" : null, 200, "OK", Collections.singletonMap("Cache-Control", "no-cache"), in);
         } catch (java.io.IOException e) {
             return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", Collections.<String, String>emptyMap(), new ByteArrayInputStream(new byte[0]));
@@ -109,11 +112,22 @@ public class MainActivity extends Activity {
     }
     @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
     @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); web.saveState(b); }
-    @Override protected void onPause() { super.onPause(); if (!working) web.onPause(); }
-    @Override protected void onResume() { super.onResume(); web.onResume(); }
+    @Override protected void onPause() { super.onPause(); Daily.front = false; if (!working) web.onPause(); }
+    @Override protected void onResume() { super.onResume(); Daily.front = true; web.onResume(); }
     @Override protected void onDestroy() { pool.shutdownNow(); web.destroy(); super.onDestroy(); }
 
     private class Bridge {
+        /** When the daily file was last looked for, and what went wrong if anything did. */
+        @JavascriptInterface public String dailyState() { return Daily.state(getApplicationContext()); }
+        /** Looks for a newer daily file now; the page hears back through window.__geDaily(). */
+        @JavascriptInterface public void dailyNow() {
+            pool.execute(new Runnable() { @Override public void run() {
+                try { Daily.fetch(getApplicationContext()); } catch (Exception e) { android.util.Log.w("GlobalExplorer", "daily", e); }
+                runOnUiThread(new Runnable() { @Override public void run() { web.evaluateJavascript("window.__geDaily&&window.__geDaily()", null); } });
+            } });
+        }
+        /** Whether new jobs found with the app closed give a notification. */
+        @JavascriptInterface public void dailyTell(boolean on) { Daily.prefs(getApplicationContext()).edit().putBoolean("tell", on).apply(); }
         /** Reminders for interviews and follow-ups. They work with the app closed. */
         @JavascriptInterface public void reminders(String json) { try { Remind.replace(getApplicationContext(), json); } catch (Exception e) { android.util.Log.e("GlobalExplorer", "reminders", e); } }
         @JavascriptInterface public void tell(String title, String body) { try { Remind.show(getApplicationContext(), 99999, title, body, "#/alerts"); } catch (Exception e) { android.util.Log.e("GlobalExplorer", "notify", e); } }

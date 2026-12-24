@@ -17,7 +17,7 @@ jobs:
       - run: npm ci
       - run: node --disable-warning=ExperimentalWarning src/daily/run.ts out last 100
         env:
-          DAILY_LIMIT: '150'
+          DAILY_LIMIT: '0'
       - uses: actions/upload-artifact@v7
         with:
           name: daily

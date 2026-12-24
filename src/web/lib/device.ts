@@ -9,6 +9,7 @@ import { base, getJson, type Writer } from './data.ts';
 import { readKv, writeKv } from './store.ts';
 import { setUpdates } from './update.ts';
 import { deviceUpdates } from './engine.ts';
+import { openDaily } from './daily.ts';
 
 async function gunzip(b: Uint8Array<ArrayBuffer>): Promise<Uint8Array> {
   if (typeof DecompressionStream === 'undefined') return gunzipSync(b);
@@ -35,6 +36,7 @@ export async function openDevice(onPart: (p: number) => void, setWriter: (w: Wri
     async insert(t, cols, rows) { const s = d.prepare(`INSERT INTO ${t} (${cols.join(',')}) VALUES (${cols.map(() => '?').join(',')})`); try { for (const r of rows) s.run(r); } finally { s.free(); } },
     async tx(f) { d.run('BEGIN'); try { const r = await f(); d.run('COMMIT'); return r; } catch (e) { d.run('ROLLBACK'); throw e; } },
   };
+  if (!(await db.all(`SELECT 1 AS x FROM pragma_table_info('jobs') WHERE name = 'focus'`)).length) await db.exec('ALTER TABLE jobs ADD COLUMN focus TEXT');
   const api = createApi(db);
   const erase = (id: number) => { for (const [t, c] of [['company_industries', 'company_id'], ['company_websites', 'company_id'], ['company_contacts', 'company_id'], ['company_facts', 'company_id'], ['company_financials', 'company_id'], ['company_branches', 'company_id'], ['company_news', 'company_id'], ['company_relationships', 'parent_id'], ['company_relationships', 'child_id'], ['companies', 'id']]) d.run(`DELETE FROM ${t} WHERE ${c} = ?`, [id]); d.run(`DELETE FROM search_names WHERE kind = 'k' AND ref = ?`, [String(id)]); };
   let mine = ((await readKv('companies')) as Saved[] | undefined) ?? [];
@@ -49,7 +51,7 @@ export async function openDevice(onPart: (p: number) => void, setWriter: (w: Wri
   };
   const up = await deviceUpdates(db, lock), fresh = () => { api.refresh(); window.dispatchEvent(new Event('ge-refs')); };
   setUpdates({ ...up, change: async (l) => { await up.change(l); if (l.some((x) => x.t === 'place' || x.t === 'sector')) fresh(); }, load: async (k) => { await up.load(k); fresh(); } });
-  setWriter(writer);
+  setWriter(writer); await openDaily(db, lock);
   // descriptions are kept outside the database file and join when a page or an export asks for them
   const text = async (x: { id: number; description_en: string | null }) => { if (x.id < USER_IDS && !x.description_en) { try { x.description_en = (await getJson(`about/${x.id % 128}.json?v=${meta.version}`))[x.id] ?? null; } catch { /* stays "not available" */ } } };
   const company = api.company, full = api.companiesFull;
