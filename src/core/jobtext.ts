@@ -80,17 +80,45 @@ export function offerOf(text: string, kind: 'visa' | 'relocation'): { yes: boole
   const re = kind === 'visa' ? /\b(visa|work permit)\b.{0,40}\b(sponsor\w*|support|assist\w*|provid\w*|offer\w*|cover\w*|transfer)\b|\bsponsor\w*\b.{0,50}\b(visa\w*|work permits?|work authori[sz]ation|h-?1b|employment|candidates|applicants)\b|\b(visa|immigration) sponsorship\b|تأشيرة|فيزا/i : /\brelocation\b.{0,50}\b(support\w*|assist\w*|packages?|provid\w*|offer\w*|bonus|allowance|available|cover\w*|help)\b|\b(offer\w*|provid\w*|cover\w*|support\w*|assist\w*|help\w*)\b.{0,40}\brelocat\w*\b/i;
   let yes: string | null = null; for (const l of lines(text)) if (re.test(l)) { if (NOVISA.test(l) || /\b(must|require\w*)\b.{0,40}\bauthori[sz]ed\b/i.test(l)) return { yes: false, said: cut(l) }; if (/\?|\bmay\b|if (you|required|needed)|case.by.case|depending/i.test(l)) continue; yes ??= cut(l); } return yes ? { yes: true, said: yes } : null;
 }
-const WORLD = /\b(anywhere|world ?wide|globally|global|any country|any location|international)\b/i, WIDE = /\b(emea|mena|menat|menap|middle east|africa|arab|gmt ?\+? ?[123]|utc ?\+? ?[123])\b/i;
+const WIDE = /\b(emea|mena|menat|menap|middle east|(?<!south )africa|arab|gmt ?\+? ?[123]|utc ?\+? ?[123])\b/i;
+/** Places that leave Egypt out, when an advert names one of them and no wider area. */
+const NARROW = /\b(europe(an)?|eu|latam|latin america|apac|americas|north america|asia|anz|dach|nordics|cet|est|pst|cst|usa?|u\.s\.a?\.?|united states|uk|canada|any state|continental)\b/i;
+/** Words that make "worldwide" or "from anywhere" a remark about the company, its clients or a holiday perk, not about who may apply. */
+const REMARK = /\b(distributed|dispersed|diverse|clients?|customers|offices|users|presence|audience|engaged|scale|recogni[sz]ed|managing|support of|sales team|influence|employers|learners|teams? (is|are)|experience (in|with|working|leading|managing)|weeks?|days?|months?|up to|per year|a year)\b/i;
+const EVERY = /\b(any ?where|world ?wide|globally|any (?:country|location)|around the (?:world|globe))\b/gi, OPENS = /\b(work\w*|hir(e|es|ing)|recruit\w*|based|remote\w*|located|live|living|open to|candidates|applicants|join|position|role|job|available|executed)\b/i;
+/** Right before "worldwide" or "globally", these make it about the people who are hired. */
+const NEAR = /\b(hir(e|es|ing)|recruit\w*|open to|candidates|applicants|based|remote(ly)?|located|executed|any ?where|any location)\b/i;
+/** What a sentence says about working from anywhere. 1: from any country. 2: from anywhere, without saying it means other countries. 0: from anywhere inside one named place. */
+export function anywhere(l: string): 0 | 1 | 2 | null {
+  let best: 1 | 2 | null = null; if (REMARK.test(l) || !OPENS.test(l)) return null;
+  for (const m of l.matchAll(EVERY)) {
+    const tail = l.slice(m.index + m[0].length), word = m[0].toLowerCase(), world = /^\s*(in|on|around|across) (the |this )?(world|globe|planet|earth)\b/i.test(tail);
+    if (!world && /^\s*,?\s*(in|within|across|on|near|inside|throughout)\b/i.test(tail)) { if (/\begypt\b/i.test(tail)) return 1; if (WIDE.test(tail)) { best ??= 2; continue; } if (/^\s*,?\s*\w+ (the |all )?(continental )?[A-Z]/.test(tail)) return 0; return null; }
+    if (/^\s*(between|that|where|which|with a|[A-Z]\w+ (has|have|is|operates))\b/.test(tail)) return null;
+    if (/^(world ?wide|globally|around)/.test(word) && !NEAR.test(l.slice(Math.max(0, m.index - 48), m.index))) continue;
+    if (world || !/^any ?where$/.test(word)) best = 1; else best ??= 2;
+  }
+  return best;
+}
+/** A place that is nothing but "worldwide", apart from words such as "remote". A bare "Anywhere" counts only when no country stands beside it. */
+const WHOLE = /^((open )?global(ly)?|world ?wide|(any ?where )?(in|on) the world|global any ?where|any ?where (open )?globally|any country)$/i;
+const worldPlace = (p: string, elsewhere: boolean) => p.split(/[؛;|]/).some((x) => { const s = x.replace(/\b(fully|100%|remote(ly)?|home|office|based|only|work|positions?|role|from|location)\b/gi, ' ').replace(/[^\p{L}\s]/gu, ' ').replace(/\s+/g, ' ').trim(); return WHOLE.test(s) || (!elsewhere && /^any ?where$/i.test(s)); });
 export type Accept = { ok: 0 | 1 | 2; said: string } | null;
-/** Does a remote job take people in Egypt? 1: it says so, or says anywhere in the world. 2: it names an area Egypt belongs to, without naming Egypt. 0: it is limited to other places. null: it does not say. */
+/** Does a remote job take people in Egypt? 1: it says so, or says anywhere in the world. 2: it names an area Egypt belongs to, or says only "from anywhere", without naming Egypt. 0: it is limited to other places. null: it does not say. */
 export function egyptOf(place: string, text: string, elsewhere: boolean): Accept {
-  const p = place.trim(); if (/\b(egypt|cairo)\b|مصر/i.test(p)) return { ok: 1, said: cut(p) };
+  const p = place.trim(); if (/\b(egypt|cairo)\b|مصر/i.test(p)) return { ok: 1, said: cut(p) }; if (worldPlace(p, elsewhere)) return { ok: 1, said: cut(p) };
   for (const l of lines(text)) {
     const m = /\b(?:must|need to|have to|should|required to|able to|only)\b[^.]{0,30}\b(?:based|located|resid\w+|live|living|reside|work)\s+(?:in|within|from)\s+([^.;\n]{2,90})/i.exec(l) ?? /\b(?:only|exclusively)\b[^.]{0,40}\b(?:hir\w+|open|available|consider\w*|accept\w*|eligible)\b[^.]{0,50}\b(?:in|from|within|to)\s+([^.;\n]{2,90})/i.exec(l) ?? /\b(?:authori[sz]ed|authori[sz]ation|eligible|right|legally able)\s+to\s+work\s+(?:in|within)\s+([^.;\n]{2,60})/i.exec(l) ?? /\b(?:open to|accept\w*|hiring|welcom\w*|consider\w*)\b[^.]{0,40}\b(?:candidates|applicants|applications|people|talent)\b[^.]{0,30}\b(?:in|from|across|based in|located in)\s+([^.;\n]{2,90})/i.exec(l);
-    if (!m) continue; const g = m[1]!; if (/\b(egypt|cairo)\b/i.test(g)) return { ok: 1, said: cut(l) }; if (/^(the )?(office|person|a (team|fast|remote)|our office|english|both|this|your|home|an? )/i.test(g)) continue; if (WORLD.test(g)) return { ok: 1, said: cut(l) }; if (WIDE.test(g)) return { ok: 2, said: cut(l) }; if (/\b(country|location|region|time ?zone|state)s?\b.{0,20}\b(where|listed|which|of)\b/i.test(g)) continue; if (/[A-Z]/.test(g)) return { ok: 0, said: cut(l) };
+    if (!m) continue; const g = m[1]!; if (/\b(egypt|cairo)\b/i.test(g)) return { ok: 1, said: cut(l) }; if (/^(the )?(office|person|a (team|fast|remote)|our office|english|both|this|your|home|an? )/i.test(g)) continue; const said = [anywhere(l), anywhere('open to ' + g)], any = said.includes(1) ? 1 : said.includes(2) ? 2 : 0; if (any) return { ok: any, said: cut(l) }; if (WIDE.test(g)) return { ok: 2, said: cut(l) }; if (/\b(country|location|region|time ?zone|state)s?\b.{0,20}\b(where|listed|which|of)\b/i.test(g)) continue; if (/[A-Z]/.test(g)) return { ok: 0, said: cut(l) };
   }
-  for (const l of lines(text)) if (/\b(work|hire|hiring|based|remote\w*|located|live|join us|team ?members?)\b[^.]{0,40}\b(anywhere in the world|from anywhere|world ?wide|any country|globally)\b/i.test(l) && !/\b(weeks?|days?|months?|up to|per year|a year|clients|customers|offices|users)\b/i.test(l)) return elsewhere ? null : { ok: 1, said: cut(l) };
-  if (WIDE.test(p)) return { ok: 2, said: cut(p) }; if (elsewhere) return { ok: 0, said: cut(p) }; if (/\b(anywhere|world ?wide|global(ly)?)\b/i.test(p)) return { ok: 1, said: cut(p) }; if (/\b(europe|eu|latam|apac|americas|north america|asia|anz|dach|nordics|cet|est|pst|cst|usa|uk)\b/i.test(p)) return { ok: 0, said: cut(p) }; return null;
+  if (WIDE.test(p)) return { ok: 2, said: cut(p) }; const far = elsewhere || NARROW.test(p);
+  let maybe: Accept = null; for (const l of lines(text)) { const a = anywhere(l); if (a === 0) return { ok: 0, said: cut(l) }; if (far) { if (a === 1) return { ok: 2, said: cut(l) }; continue; } if (a && (!maybe || a < maybe.ok)) maybe = { ok: a, said: cut(l) }; } return far ? { ok: 0, said: cut(p) } : maybe;
+}
+
+/** The same question for a job read earlier: its place and the one sentence that was kept. Answers undefined when nothing kept can settle it. */
+export function egyptAgain(ok: number | null, said: string | null, place: string | null, elsewhere: boolean): Accept | undefined {
+  if (!ok || !said || /egypt|cairo|مصر|^Himalayas:/i.test(said)) return undefined; const p = place ?? '';
+  return egyptOf(p, p && (said.startsWith(p.slice(0, 40)) || p.startsWith(said.slice(0, 40))) ? '' : said, elsewhere);
 }
 
 export interface Pay { min: number | null; max: number | null; currency: string; period: string; said?: string }

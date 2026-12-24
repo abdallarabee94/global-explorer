@@ -2,6 +2,7 @@
 import type { Param, WritableDb } from './types.ts';
 import { JOB_COLS, SOURCE_COLS } from './jobsync.ts';
 import { FOCUS_KEYS, focusAgain } from './focus.ts';
+import { egyptAgain } from './jobtext.ts';
 
 export interface DailyField { jobs: number; egypt: number; fresh: number | null }
 export interface DailyService { boards: number; read: number; closed: number; failed: number; requests: number; error: string | null }
@@ -22,8 +23,8 @@ export async function packDaily(db: WritableDb, at: string): Promise<DailyPack> 
 }
 /** Sorts the rows again by today's rules, so a corrected rule also reaches adverts that were read before it. Jobs outside the six kinds stay only when they are in one of the near countries or open to Egypt. */
 export function retagDaily(p: DailyPack, near: string[]): DailyPack {
-  const ti = p.cols.indexOf('title'), ev = p.cols.indexOf('evidence'), fo = p.cols.indexOf('focus'), eg = p.cols.indexOf('egypt_ok'), id = p.cols.indexOf('id'), at = new Map<number, string[]>(); for (const x of p.places) (at.get(Number(x[0])) ?? at.set(Number(x[0]), []).get(Number(x[0]))!).push(String(x[1]));
-  const jobs = p.jobs.map((r) => { const e = r[ev] ? JSON.parse(String(r[ev])) : {}, f = focusAgain(String(r[ti] ?? ''), e.focus), n = [...r]; delete e.focus; if (Object.keys(f.said).length) e.focus = f.said; n[ev] = Object.keys(e).length ? JSON.stringify(e) : null; n[fo] = f.tags.length ? `,${f.tags.join(',')},` : null; return n; })
+  const ti = p.cols.indexOf('title'), ev = p.cols.indexOf('evidence'), fo = p.cols.indexOf('focus'), eg = p.cols.indexOf('egypt_ok'), es = p.cols.indexOf('egypt_evidence'), lo = p.cols.indexOf('location_text'), id = p.cols.indexOf('id'), at = new Map<number, string[]>(); for (const x of p.places) (at.get(Number(x[0])) ?? at.set(Number(x[0]), []).get(Number(x[0]))!).push(String(x[1]));
+  const jobs = p.jobs.map((r) => { const e = r[ev] ? JSON.parse(String(r[ev])) : {}, f = focusAgain(String(r[ti] ?? ''), e.focus), n = [...r]; delete e.focus; if (Object.keys(f.said).length) e.focus = f.said; n[ev] = Object.keys(e).length ? JSON.stringify(e) : null; n[fo] = f.tags.length ? `,${f.tags.join(',')},` : null; const x = r[eg] === null || (at.get(Number(r[id])) ?? []).includes('EG') ? undefined : egyptAgain(Number(r[eg]), r[es] as string | null, r[lo] as string | null, at.has(Number(r[id]))); if (x !== undefined) { n[eg] = x?.ok ?? null; n[es] = x?.said ?? null; } return n; })
     .filter((r) => r[fo] || Number(r[eg]) === 1 || (at.get(Number(r[id])) ?? []).some((c) => near.includes(c)));
   const ids = new Set(jobs.map((r) => Number(r[id]))); return { ...p, jobs, places: p.places.filter((x) => ids.has(Number(x[0]))) };
 }

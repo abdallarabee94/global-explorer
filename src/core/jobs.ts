@@ -30,7 +30,9 @@ export function jobApi(db: Db, industries: () => Promise<Industry[]>, full: (f: 
     return { sql: w.length ? 'WHERE ' + w.join(' AND ') : '', p };
   }
   const row = (r: Row): JobRow => { for (const k of ['id', 'job_source_id', 'company_id', 'years_min', 'salary_min', 'salary_max', 'pay_year', 'egypt_ok', 'visa', 'relocation']) r[k] = num(r[k]); r.language = list(r.language, ','); r.focus = list(r.focus, ','); if (r.logo_url && !/^(https?|data):/.test(r.logo_url)) r.logo_url = LOGO + r.logo_url; return r as JobRow; };
-  const order = (f: JobFilter) => (f.sort === 'pay' ? 'CASE WHEN j.pay_year IS NULL THEN 1 ELSE 0 END, j.pay_year DESC, j.id' : f.sort === 'company' ? 'LOWER(COALESCE(k.name_en, j.company_name)), j.id' : f.sort === 'found' ? 'j.first_seen_at DESC, j.id' : 'COALESCE(j.posted_on, SUBSTR(j.first_seen_at, 1, 10)) DESC, j.id');
+  /** First what is open to Egypt or in it, then the Gulf and adverts that may take Egypt, and last remote work that says it does not. */
+  const NEAR = `CASE WHEN j.egypt_ok = 1 THEN 0 WHEN j.egypt_ok = 2 OR j.country_id IN ('SA', 'AE', 'QA', 'KW', 'BH', 'OM') THEN 1 WHEN j.egypt_ok = 0 THEN 3 ELSE 2 END`;
+  const order = (f: JobFilter) => ((f.sort === 'near' ? NEAR + ', ' : '') + (f.sort === 'pay' ? 'CASE WHEN j.pay_year IS NULL THEN 1 ELSE 0 END, j.pay_year DESC, j.id' : f.sort === 'company' ? 'LOWER(COALESCE(k.name_en, j.company_name)), j.id' : f.sort === 'found' ? 'j.first_seen_at DESC, j.id' : 'COALESCE(j.posted_on, SUBSTR(j.first_seen_at, 1, 10)) DESC, j.id'));
   const sums = `COUNT(DISTINCT j.id) AS jobs, COUNT(DISTINCT COALESCE(j.company_name, CAST(j.job_source_id AS TEXT))) AS companies, COUNT(DISTINCT CASE WHEN j.workplace = 'remote' THEN j.id END) AS remote, COUNT(DISTINCT CASE WHEN j.egypt_ok = 1 THEN j.id END) AS egypt, COUNT(DISTINCT CASE WHEN j.visa = 1 THEN j.id END) AS visa, COUNT(DISTINCT CASE WHEN j.relocation = 1 THEN j.id END) AS move`;
   const nums = (r: Row, k: string[]) => { for (const x of k) r[x] = Number(r[x] ?? 0); return r; };
   const api = {

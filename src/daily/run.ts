@@ -15,7 +15,7 @@ const [out = 'dist/daily', last = out, mins = '110'] = process.argv.slice(2), ro
 export const WORDS = ['technical support', 'it support', 'help desk', 'system administrator', 'google workspace', 'dns', 'web hosting', 'cloud support', 'customer support', 'customer service', 'customer success', 'support engineer'];
 const SETTINGS: JobSettings = { ...DEFAULTS.jobs, countries: [...new Set([...DEFAULTS.jobs.countries, 'JO', 'ZA', 'NG', 'ZM'])], focus: ['EG', 'SA', 'AE', 'QA', 'KW', 'BH', 'OM'], fields: [], watch: [], words: WORDS, remote: true };
 /** Milliseconds between two requests to one service, and how many may be open at once. A service that asks for a slower pace gets it for the rest of the run. */
-const PACE: Record<string, [gap: number, open: number]> = { greenhouse: [90, 8], smartrecruiters: [130, 6], personio: [120, 6], ashby: [160, 5], lever: [250, 4], workable: [900, 2], himalayas: [1500, 1] };
+const PACE: Record<string, [gap: number, open: number]> = { greenhouse: [90, 8], smartrecruiters: [130, 6], personio: [120, 6], ashby: [160, 5], lever: [250, 4], workable: [4000, 2], himalayas: [1500, 1] };
 const AGENT = 'GlobalExplorer/1.7 (open data reader; personal use)', WEEK = 7 * 864e5, sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 const tmp = join(process.env.RUNNER_TEMP ?? '/tmp', `daily-${process.pid}.sqlite`); writeFileSync(tmp, gunzipSync(readFileSync(join(root, 'src/web/public/data/geo.bin'))));
