@@ -17,5 +17,3 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
       - run: node pipeline/look.mjs earlier/jobs.bin
-      - run: |
-          for b in tamara clearscoretechnologylimited lovehoneygroup; do for u in "https://boards-api.greenhouse.io/v1/boards/$b/jobs" "https://boards.eu.greenhouse.io/v1/boards/$b/jobs" "https://job-boards.eu.greenhouse.io/v1/boards/$b/jobs" "https://api.eu.greenhouse.io/v1/boards/$b/jobs" "https://job-boards.eu.greenhouse.io/$b"; do echo "PROBE $(curl -s -o /tmp/x -w '%{http_code} %{content_type} %{size_download}' -m 20 "$u") $u $(head -c 120 /tmp/x | tr '\n' ' ')"; done; done
